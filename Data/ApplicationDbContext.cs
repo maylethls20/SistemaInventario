@@ -19,6 +19,11 @@ namespace SistemaInventario.Data
 
         public DbSet<RolPermiso> RolesPermisos => Set<RolPermiso>();
 
+        public DbSet<Movimiento> Movimientos => Set<Movimiento>();
+
+        public DbSet<DetalleMovimiento> DetallesMovimiento =>
+            Set<DetalleMovimiento>();
+
         protected override void OnModelCreating(ModelBuilder builder)   
         {
             base.OnModelCreating(builder);
@@ -30,10 +35,11 @@ namespace SistemaInventario.Data
             builder.ApplyConfiguration(new MarcaConfiguration());
             builder.ApplyConfiguration(new ProveedorConfiguration());
             builder.ApplyConfiguration(new ProductoConfiguration());
-
             builder.ApplyConfiguration(new PermisoConfiguration());
             builder.ApplyConfiguration(new RolPermisoConfiguration());
             builder.ApplyConfiguration(new RegistroAuditoriaConfiguration());
+            builder.ApplyConfiguration(new MovimientoConfiguration());
+            builder.ApplyConfiguration(new DetalleMovimientoConfiguration());
         }
     }
 }
