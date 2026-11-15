@@ -13,6 +13,9 @@ namespace SistemaInventario.Data
         public DbSet<Marca> Marcas => Set<Marca>();
         public DbSet<Proveedor> Proveedores => Set<Proveedor>();
         public DbSet<Producto> Productos => Set<Producto>();
+        public DbSet<Permiso> Permisos => Set<Permiso>();
+
+        public DbSet<RolPermiso> RolesPermisos => Set<RolPermiso>();
 
         protected override void OnModelCreating(ModelBuilder builder)   
         {
@@ -25,6 +28,9 @@ namespace SistemaInventario.Data
             builder.ApplyConfiguration(new MarcaConfiguration());
             builder.ApplyConfiguration(new ProveedorConfiguration());
             builder.ApplyConfiguration(new ProductoConfiguration());
+
+            builder.ApplyConfiguration(new PermisoConfiguration());
+            builder.ApplyConfiguration(new RolPermisoConfiguration());
         }
     }
 }
