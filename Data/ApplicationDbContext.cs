@@ -11,7 +11,8 @@ namespace SistemaInventario.Data
     {
         public DbSet<Categoria> Categorias => Set<Categoria>();
         public DbSet<Marca> Marcas => Set<Marca>();
-        public DbSet<Proveedor> Proveedores => Set<Proveedor>();    
+        public DbSet<Proveedor> Proveedores => Set<Proveedor>();
+        public DbSet<Producto> Productos => Set<Producto>();
 
         protected override void OnModelCreating(ModelBuilder builder)   
         {
@@ -20,6 +21,7 @@ namespace SistemaInventario.Data
             builder.ApplyConfiguration(new CategoriaConfiguration());
             builder.ApplyConfiguration(new MarcaConfiguration());
             builder.ApplyConfiguration(new ProveedorConfiguration());
+            builder.ApplyConfiguration(new ProductoConfiguration());
         }
     }
 }
