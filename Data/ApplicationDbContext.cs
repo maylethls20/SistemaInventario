@@ -1,9 +1,25 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using SistemaInventario.Data.Configurations;
+using SistemaInventario.Models;
 
 namespace SistemaInventario.Data
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+    public class ApplicationDbContext(
+        DbContextOptions<ApplicationDbContext> options)
+        : IdentityDbContext(options)
     {
+        public DbSet<Categoria> Categorias => Set<Categoria>();
+        public DbSet<Marca> Marcas => Set<Marca>();
+        public DbSet<Proveedor> Proveedores => Set<Proveedor>();    
+
+        protected override void OnModelCreating(ModelBuilder builder)   
+        {
+            base.OnModelCreating(builder);
+
+            builder.ApplyConfiguration(new CategoriaConfiguration());
+            builder.ApplyConfiguration(new MarcaConfiguration());
+            builder.ApplyConfiguration(new ProveedorConfiguration());
+        }
     }
 }
