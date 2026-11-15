@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SistemaInventario.Data;
 using SistemaInventario.Models;
+using SistemaInventario.Data.Inicializacion;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,8 +19,17 @@ builder.Services
     .AddRoles<ApplicationRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<InicializadorSeguridad>();
 
 var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var inicializador = scope.ServiceProvider
+        .GetRequiredService<InicializadorSeguridad>();
+
+    await inicializador.InicializarAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
