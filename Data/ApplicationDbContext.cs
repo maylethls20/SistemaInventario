@@ -14,6 +14,8 @@ namespace SistemaInventario.Data
         public DbSet<Proveedor> Proveedores => Set<Proveedor>();
         public DbSet<Producto> Productos => Set<Producto>();
         public DbSet<Permiso> Permisos => Set<Permiso>();
+        public DbSet<RegistroAuditoria> RegistrosAuditoria =>
+    Set<RegistroAuditoria>();
 
         public DbSet<RolPermiso> RolesPermisos => Set<RolPermiso>();
 
@@ -31,6 +33,7 @@ namespace SistemaInventario.Data
 
             builder.ApplyConfiguration(new PermisoConfiguration());
             builder.ApplyConfiguration(new RolPermisoConfiguration());
+            builder.ApplyConfiguration(new RegistroAuditoriaConfiguration());
         }
     }
 }
