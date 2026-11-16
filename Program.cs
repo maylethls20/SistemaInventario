@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SistemaInventario.Data;
 using SistemaInventario.Models;
 using SistemaInventario.Data.Inicializacion;
+using SistemaInventario.Configuracion;
 
 
 
@@ -20,15 +21,24 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<InicializadorSeguridad>();
+builder.Services.AddScoped<InicializadorAdministrador>();
+builder.Services.Configure<AdministradorInicialOptions>(
+    builder.Configuration.GetSection(
+        AdministradorInicialOptions.Seccion));
 
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    var inicializador = scope.ServiceProvider
+    var inicializadorSeguridad = scope.ServiceProvider
         .GetRequiredService<InicializadorSeguridad>();
 
-    await inicializador.InicializarAsync();
+    await inicializadorSeguridad.InicializarAsync();
+
+    var inicializadorAdministrador = scope.ServiceProvider
+        .GetRequiredService<InicializadorAdministrador>();
+
+    await inicializadorAdministrador.InicializarAsync();
 }
 
 // Configure the HTTP request pipeline.
