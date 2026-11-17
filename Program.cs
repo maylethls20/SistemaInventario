@@ -6,6 +6,8 @@ using SistemaInventario.Data.Inicializacion;
 using SistemaInventario.Models;
 using SistemaInventario.Servicios;
 using SistemaInventario.Seguridad;
+using Microsoft.AspNetCore.Authorization;
+using SistemaInventario.Seguridad.Autorizacion;
 
 
 
@@ -49,6 +51,27 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
     options.ValidationInterval = TimeSpan.Zero;
 });
+
+
+builder.Services.AddScoped<IAuthorizationHandler, ManejadorPermiso>();
+
+builder.Services.AddAuthorization(options =>
+{
+    foreach (var permiso in CatalogoPermisos.Todos)
+    {
+        options.AddPolicy(permiso.Codigo, policy =>
+        {
+            policy.RequireAuthenticatedUser();
+
+            policy.AddRequirements(
+                new RequisitoPermiso(permiso.Codigo));
+        });
+    }
+});
+
+builder.Services.AddScoped<ServicioExistencias>();
+
+
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
