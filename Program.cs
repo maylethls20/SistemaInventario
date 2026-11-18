@@ -70,6 +70,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddScoped<ServicioExistencias>();
+builder.Services.AddScoped<ServicioUsuarios>();
 
 
 var app = builder.Build();

@@ -1,0 +1,152 @@
+﻿using System.Data;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using SistemaInventario.Data;
+using SistemaInventario.Models;
+using SistemaInventario.Seguridad;
+using SistemaInventario.Servicios.Resultados;
+
+namespace SistemaInventario.Servicios
+{
+    public class ServicioUsuarios(
+    ApplicationDbContext context,
+    UserManager<ApplicationUser> userManager)
+    {
+        public async Task<List<ApplicationRole>> ObtenerRolesAsync()
+        {
+            return await context.Roles
+                .AsNoTracking()
+                .OrderBy(r => r.Name)
+                .ToListAsync();
+        }
+
+
+    
+        public async Task<ResultadoOperacion> CrearAsync(
+            string nombre,
+            string usuario,
+            string contrasena,
+            bool activo,
+            IReadOnlyCollection<string>? rolesSeleccionados,
+            string responsableId)
+        {
+            nombre = nombre?.Trim() ?? string.Empty;
+            usuario = usuario?.Trim() ?? string.Empty;
+
+            if (nombre.Length == 0 || nombre.Length > 100)
+            {
+                return ResultadoOperacion.Fallido(
+                    "El nombre es obligatorio y admite hasta 100 caracteres.");
+            }
+
+            if (usuario.Length == 0 || usuario.Length > 50)
+            {
+                return ResultadoOperacion.Fallido(
+                    "El usuario es obligatorio y admite hasta 50 caracteres.");
+            }
+
+            if (string.IsNullOrWhiteSpace(contrasena) ||
+                contrasena.Length < 8)
+            {
+                return ResultadoOperacion.Fallido(
+                    "La contraseña debe tener al menos 8 caracteres.");
+            }
+
+            var idsRoles = rolesSeleccionados?
+                .Distinct()
+                .ToArray() ?? Array.Empty<string>();
+
+            if (idsRoles.Length == 0 ||
+                idsRoles.Any(string.IsNullOrWhiteSpace))
+            {
+                return ResultadoOperacion.Fallido(
+                    "Seleccione al menos un rol válido.");
+            }
+
+            if (string.IsNullOrWhiteSpace(responsableId))
+            {
+                return ResultadoOperacion.Fallido(
+                    "No se pudo identificar al usuario responsable.");
+            }
+
+            await using var transaccion =
+                await context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            var responsable = await userManager.FindByIdAsync(responsableId);
+
+            if (responsable is null ||
+                !responsable.Activo ||
+                !await userManager.IsInRoleAsync(
+                    responsable, RolesSistema.Administrador))
+            {
+                return ResultadoOperacion.Fallido(
+                    "No tiene autorización para realizar esta operación.");
+            }
+
+            var roles = await context.Roles
+                .Where(r => idsRoles.Contains(r.Id))
+                .ToListAsync();
+
+            if (roles.Count != idsRoles.Length ||
+                roles.Any(r => string.IsNullOrWhiteSpace(r.Name)))
+            {
+                return ResultadoOperacion.Fallido(
+                    "Uno o más roles seleccionados ya no están disponibles.");
+            }
+
+            var existente = await userManager.FindByNameAsync(usuario);
+
+            if (existente is not null)
+            {
+                return ResultadoOperacion.Fallido(
+                    "El nombre de usuario ya está registrado.");
+            }
+
+            var cuenta = new ApplicationUser
+            {
+                Nombre = nombre,
+                UserName = usuario,
+                Activo = activo
+            };
+
+            var resultadoCreacion = await userManager.CreateAsync(
+                cuenta, contrasena);
+
+            if (!resultadoCreacion.Succeeded)
+            {
+                return ResultadoOperacion.Fallido(
+                    resultadoCreacion.Errors
+                        .Select(e => e.Description)
+                        .ToArray());
+            }
+
+            var resultadoRoles = await userManager.AddToRolesAsync(
+                cuenta,
+                roles.Select(r => r.Name!));
+
+            if (!resultadoRoles.Succeeded)
+            {
+                return ResultadoOperacion.Fallido(
+                    resultadoRoles.Errors
+                        .Select(e => e.Description)
+                        .ToArray());
+            }
+
+            context.RegistrosAuditoria.Add(new RegistroAuditoria
+            {
+                UsuarioId = responsableId,
+                FechaHora = DateTime.UtcNow,
+                Accion = "CreacionUsuario",
+                EntidadAfectada = "Usuario",
+                RegistroAfectadoId = cuenta.Id,
+                Descripcion = "Se creó la cuenta y se asignaron sus roles iniciales."
+            });
+
+            await context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            return ResultadoOperacion.Correcto();
+        }
+    }
+}

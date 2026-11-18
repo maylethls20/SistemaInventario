@@ -1,0 +1,102 @@
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using SistemaInventario.Seguridad;
+using SistemaInventario.Servicios;
+using SistemaInventario.ViewModels;
+
+namespace SistemaInventario.Controllers
+{
+    [Authorize(Policy = PermisosSistema.AdministrarUsuarios)]
+    public class UsuariosController(
+        ServicioUsuarios servicioUsuarios,
+        ILogger<UsuariosController> logger) : Controller
+    {
+        [HttpGet]
+        public async Task<IActionResult> Crear()
+        {
+            var modelo = new CrearUsuarioViewModel();
+
+            await CargarRolesAsync(modelo);
+
+            return View(modelo);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Crear(CrearUsuarioViewModel modelo)
+        {
+            var responsableId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(responsableId))
+            {
+                return Challenge();
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var resultado = await servicioUsuarios.CrearAsync(
+                        modelo.Nombre,
+                        modelo.Usuario,
+                        modelo.Contrasena,
+                        modelo.Activo,
+                        modelo.RolesSeleccionados,
+                        responsableId);
+
+                    if (resultado.Exitoso)
+                    {
+                        TempData["Exito"] = "Usuario creado correctamente.";
+
+                        return RedirectToAction(nameof(Crear));
+                    }
+
+                    foreach (var error in resultado.Errores)
+                    {
+                        ModelState.AddModelError(string.Empty, error);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(
+                        ex,
+                        "Error al crear un usuario.");
+
+                    Response.StatusCode =
+                        StatusCodes.Status500InternalServerError;
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "No fue posible completar la creación del usuario.");
+                }
+            }
+
+            modelo.Contrasena = string.Empty;
+
+            ModelState.SetModelValue(
+                nameof(CrearUsuarioViewModel.Contrasena),
+                string.Empty,
+                string.Empty);
+
+            await CargarRolesAsync(modelo);
+
+            return View(modelo);
+        }
+
+        private async Task CargarRolesAsync(CrearUsuarioViewModel modelo)
+        {
+            var roles = await servicioUsuarios.ObtenerRolesAsync();
+
+            modelo.RolesDisponibles = roles
+                .Select(r => new SelectListItem
+                {
+                    Value = r.Id,
+                    Text = r.Name
+                })
+                .ToList();
+        }
+    }
+}
