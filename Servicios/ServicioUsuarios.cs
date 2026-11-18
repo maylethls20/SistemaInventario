@@ -10,10 +10,8 @@ using SistemaInventario.ViewModels;
 namespace SistemaInventario.Servicios
 {
     public class ServicioUsuarios(
-    ApplicationDbContext context,
-    UserManager<ApplicationUser> userManager)
-
-        
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager)
     {
         public async Task<List<UsuarioListadoViewModel>> ConsultarAsync()
         {
@@ -38,6 +36,7 @@ namespace SistemaInventario.Servicios
                 })
                 .ToListAsync();
         }
+
         public async Task<List<ApplicationRole>> ObtenerRolesAsync()
         {
             return await context.Roles
@@ -46,8 +45,6 @@ namespace SistemaInventario.Servicios
                 .ToListAsync();
         }
 
-
-    
         public async Task<ResultadoOperacion> CrearAsync(
             string nombre,
             string usuario,
@@ -99,12 +96,7 @@ namespace SistemaInventario.Servicios
                 await context.Database.BeginTransactionAsync(
                     IsolationLevel.Serializable);
 
-            var responsable = await userManager.FindByIdAsync(responsableId);
-
-            if (responsable is null ||
-                !responsable.Activo ||
-                !await userManager.IsInRoleAsync(
-                    responsable, RolesSistema.Administrador))
+            if (!await EsAdministradorActivoAsync(responsableId))
             {
                 return ResultadoOperacion.Fallido(
                     "No tiene autorización para realizar esta operación.");
@@ -166,13 +158,167 @@ namespace SistemaInventario.Servicios
                 Accion = "CreacionUsuario",
                 EntidadAfectada = "Usuario",
                 RegistroAfectadoId = cuenta.Id,
-                Descripcion = "Se creó la cuenta y se asignaron sus roles iniciales."
+                Descripcion =
+                    "Se creó la cuenta y se asignaron sus roles iniciales."
             });
 
             await context.SaveChangesAsync();
             await transaccion.CommitAsync();
 
             return ResultadoOperacion.Correcto();
+        }
+
+        public async Task<ResultadoOperacion> CambiarEstadoAsync(
+            string usuarioId,
+            bool activo,
+            string responsableId)
+        {
+            if (string.IsNullOrWhiteSpace(usuarioId))
+            {
+                return ResultadoOperacion.Fallido(
+                    "Debe identificar al usuario.");
+            }
+
+            if (string.IsNullOrWhiteSpace(responsableId))
+            {
+                return ResultadoOperacion.Fallido(
+                    "No se pudo identificar al usuario responsable.");
+            }
+
+            await using var transaccion =
+                await context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            if (!await EsAdministradorActivoAsync(responsableId))
+            {
+                return ResultadoOperacion.Fallido(
+                    "No tiene autorización para realizar esta operación.");
+            }
+
+            var cuenta = await userManager.FindByIdAsync(usuarioId);
+
+            if (cuenta is null)
+            {
+                return ResultadoOperacion.Fallido(
+                    "El usuario no existe.");
+            }
+
+            // Obtiene el estado actual dentro de la transacción,
+            // incluso si Identity ya había cargado esta cuenta.
+            await context.Entry(cuenta).ReloadAsync();
+
+            if (cuenta.Activo == activo)
+            {
+                return ResultadoOperacion.Fallido(
+                    activo
+                        ? "El usuario ya está activo."
+                        : "El usuario ya está inactivo.");
+            }
+
+            if (activo)
+            {
+                var roles = await userManager.GetRolesAsync(cuenta);
+
+                if (roles.Count == 0)
+                {
+                    return ResultadoOperacion.Fallido(
+                        "No se puede activar una cuenta sin roles.");
+                }
+            }
+            else
+            {
+                var esAdministrador = await userManager.IsInRoleAsync(
+                    cuenta,
+                    RolesSistema.Administrador);
+
+                if (esAdministrador)
+                {
+                    var nombreAdministradorNormalizado =
+                        userManager.NormalizeName(
+                            RolesSistema.Administrador);
+
+                    var administradoresActivos = await (
+                        from usuario in context.Users
+                        join asignacion in context.UserRoles
+                            on usuario.Id equals asignacion.UserId
+                        join rol in context.Roles
+                            on asignacion.RoleId equals rol.Id
+                        where usuario.Activo
+                            && rol.NormalizedName ==
+                                nombreAdministradorNormalizado
+                        select usuario.Id
+                    )
+                    .Distinct()
+                    .CountAsync();
+
+                    if (administradoresActivos <= 1)
+                    {
+                        return ResultadoOperacion.Fallido(
+                            "No se puede desactivar al último administrador activo.");
+                    }
+                }
+            }
+
+            cuenta.Activo = activo;
+
+            var resultadoActualizacion =
+                await userManager.UpdateAsync(cuenta);
+
+            if (!resultadoActualizacion.Succeeded)
+            {
+                return ResultadoOperacion.Fallido(
+                    resultadoActualizacion.Errors
+                        .Select(e => e.Description)
+                        .ToArray());
+            }
+
+            // Invalida las cookies emitidas antes del cambio.
+            var resultadoSesion =
+                await userManager.UpdateSecurityStampAsync(cuenta);
+
+            if (!resultadoSesion.Succeeded)
+            {
+                return ResultadoOperacion.Fallido(
+                    "No fue posible actualizar la seguridad de la cuenta.");
+            }
+
+            context.RegistrosAuditoria.Add(new RegistroAuditoria
+            {
+                UsuarioId = responsableId,
+                FechaHora = DateTime.UtcNow,
+                Accion = activo
+                    ? "ActivacionUsuario"
+                    : "DesactivacionUsuario",
+                EntidadAfectada = "Usuario",
+                RegistroAfectadoId = cuenta.Id,
+                Descripcion = activo
+                    ? "Se activó la cuenta de usuario."
+                    : "Se desactivó la cuenta de usuario."
+            });
+
+            await context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            return ResultadoOperacion.Correcto();
+        }
+
+        private async Task<bool> EsAdministradorActivoAsync(
+            string usuarioId)
+        {
+            var nombreAdministradorNormalizado =
+                userManager.NormalizeName(RolesSistema.Administrador);
+
+            return await (
+                from usuario in context.Users
+                join asignacion in context.UserRoles
+                    on usuario.Id equals asignacion.UserId
+                join rol in context.Roles
+                    on asignacion.RoleId equals rol.Id
+                where usuario.Id == usuarioId
+                    && usuario.Activo
+                    && rol.NormalizedName == nombreAdministradorNormalizado
+                select usuario.Id
+            ).AnyAsync();
         }
     }
 }

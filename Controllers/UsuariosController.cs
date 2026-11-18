@@ -107,6 +107,60 @@ namespace SistemaInventario.Controllers
             return View(modelo);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CambiarEstado(
+            CambiarEstadoUsuarioViewModel modelo)
+        {
+            var responsableId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(responsableId))
+            {
+                return Challenge();
+            }
+
+            if (!ModelState.IsValid || modelo.Activo is null)
+            {
+                TempData["Error"] =
+                    "La solicitud no es válida. Actualice el listado e inténtelo nuevamente.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                var resultado = await servicioUsuarios.CambiarEstadoAsync(
+                    modelo.Id,
+                    modelo.Activo.Value,
+                    responsableId);
+
+                if (resultado.Exitoso)
+                {
+                    TempData["Exito"] = modelo.Activo.Value
+                        ? "Usuario activado correctamente."
+                        : "Usuario desactivado correctamente.";
+                }
+                else
+                {
+                    TempData["Error"] =
+                        string.Join(" ", resultado.Errores);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Error al cambiar el estado del usuario {UsuarioId}.",
+                    modelo.Id);
+
+                TempData["Error"] =
+                    "No fue posible cambiar el estado. Actualice el listado e inténtelo nuevamente.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
         private async Task CargarRolesAsync(CrearUsuarioViewModel modelo)
         {
             var roles = await servicioUsuarios.ObtenerRolesAsync();

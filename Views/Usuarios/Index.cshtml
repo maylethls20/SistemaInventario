@@ -13,6 +13,13 @@
     </div>
 }
 
+@if (TempData["Error"] is string errorOperacion)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorOperacion
+    </div>
+}
+
 <p>
     <a asp-area=""
        asp-controller="Usuarios"
@@ -22,10 +29,10 @@
     </a>
 </p>
 
-@if (ViewData["ErrorConsulta"] is string error)
+@if (ViewData["ErrorConsulta"] is string errorConsulta)
 {
     <div class="alert alert-danger" role="alert">
-        @error
+        @errorConsulta
     </div>
 
     <a asp-action="Index" class="btn btn-secondary">
@@ -43,7 +50,7 @@ else
          aria-label="Listado de usuarios"
          tabindex="0">
 
-        <table class="table table-striped table-hover">
+        <table class="table table-striped table-hover align-middle">
             <caption>Usuarios registrados, roles y estado.</caption>
             <thead>
                 <tr>
@@ -51,11 +58,16 @@ else
                     <th scope="col">Usuario</th>
                     <th scope="col">Roles</th>
                     <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var usuario in Model)
                 {
+                    var accion = usuario.Activo
+                        ? "Desactivar"
+                        : "Activar";
+
                     <tr>
                         <td>@usuario.Nombre</td>
                         <td>@usuario.Usuario</td>
@@ -66,6 +78,27 @@ else
                         </td>
                         <td>
                             @(usuario.Activo ? "Activo" : "Inactivo")
+                        </td>
+                        <td>
+                            <form asp-area=""
+                                  asp-controller="Usuarios"
+                                  asp-action="CambiarEstado"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="Id"
+                                       value="@usuario.Id" />
+
+                                <input type="hidden"
+                                       name="Activo"
+                                       value="@(usuario.Activo ? "false" : "true")" />
+
+                                <button type="submit"
+                                        class="btn btn-sm @(usuario.Activo ? "btn-outline-danger" : "btn-outline-success")"
+                                        aria-label="@($"{accion} al usuario {usuario.Usuario}")">
+                                    @accion
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 }
