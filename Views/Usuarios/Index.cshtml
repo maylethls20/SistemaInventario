@@ -80,25 +80,36 @@ else
                             @(usuario.Activo ? "Activo" : "Inactivo")
                         </td>
                         <td>
-                            <form asp-area=""
-                                  asp-controller="Usuarios"
-                                  asp-action="CambiarEstado"
-                                  method="post">
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-area=""
+                                   asp-controller="Usuarios"
+                                   asp-action="Editar"
+                                   asp-route-id="@usuario.Id"
+                                   class="btn btn-sm btn-outline-primary"
+                                   aria-label="@($"Editar al usuario {usuario.Usuario}")">
+                                    Editar
+                                </a>
 
-                                <input type="hidden"
-                                       name="Id"
-                                       value="@usuario.Id" />
+                                <form asp-area=""
+                                      asp-controller="Usuarios"
+                                      asp-action="CambiarEstado"
+                                      method="post">
 
-                                <input type="hidden"
-                                       name="Activo"
-                                       value="@(usuario.Activo ? "false" : "true")" />
+                                    <input type="hidden"
+                                           name="Id"
+                                           value="@usuario.Id" />
 
-                                <button type="submit"
-                                        class="btn btn-sm @(usuario.Activo ? "btn-outline-danger" : "btn-outline-success")"
-                                        aria-label="@($"{accion} al usuario {usuario.Usuario}")">
-                                    @accion
-                                </button>
-                            </form>
+                                    <input type="hidden"
+                                           name="Activo"
+                                           value="@(usuario.Activo ? "false" : "true")" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm @(usuario.Activo ? "btn-outline-danger" : "btn-outline-success")"
+                                            aria-label="@($"{accion} al usuario {usuario.Usuario}")">
+                                        @accion
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 }

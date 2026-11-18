@@ -11,6 +11,7 @@ namespace SistemaInventario.Controllers
     [Authorize(Policy = PermisosSistema.AdministrarUsuarios)]
     public class UsuariosController(
         ServicioUsuarios servicioUsuarios,
+        ServicioEdicionUsuarios servicioEdicionUsuarios,
         ILogger<UsuariosController> logger) : Controller
     {
         [HttpGet]
@@ -39,9 +40,10 @@ namespace SistemaInventario.Controllers
         [HttpGet]
         public async Task<IActionResult> Crear()
         {
-            var modelo = new CrearUsuarioViewModel();
-
-            await CargarRolesAsync(modelo);
+            var modelo = new CrearUsuarioViewModel
+            {
+                RolesDisponibles = await ObtenerOpcionesRolesAsync()
+            };
 
             return View(modelo);
         }
@@ -102,7 +104,98 @@ namespace SistemaInventario.Controllers
                 string.Empty,
                 string.Empty);
 
-            await CargarRolesAsync(modelo);
+            modelo.RolesDisponibles = await ObtenerOpcionesRolesAsync();
+
+            return View(modelo);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Editar(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                var modelo = await servicioEdicionUsuarios.ObtenerAsync(id);
+
+                if (modelo is null)
+                {
+                    return NotFound();
+                }
+
+                modelo.RolesDisponibles =
+                    await ObtenerOpcionesRolesAsync();
+
+                return View(modelo);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Error al cargar la edición del usuario {UsuarioId}.",
+                    id);
+
+                TempData["Error"] =
+                    "No fue posible cargar el usuario para editarlo.";
+
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(EditarUsuarioViewModel modelo)
+        {
+            var responsableId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(responsableId))
+            {
+                return Challenge();
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    var resultado =
+                        await servicioEdicionUsuarios.ActualizarAsync(
+                            modelo,
+                            responsableId);
+
+                    if (resultado.Exitoso)
+                    {
+                        TempData["Exito"] =
+                            "Usuario actualizado correctamente.";
+
+                        return RedirectToAction(nameof(Index));
+                    }
+
+                    foreach (var error in resultado.Errores)
+                    {
+                        ModelState.AddModelError(string.Empty, error);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(
+                        ex,
+                        "Error al editar el usuario {UsuarioId}.",
+                        modelo.Id);
+
+                    Response.StatusCode =
+                        StatusCodes.Status500InternalServerError;
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "No fue posible actualizar el usuario.");
+                }
+            }
+
+            modelo.RolesDisponibles = await ObtenerOpcionesRolesAsync();
 
             return View(modelo);
         }
@@ -161,11 +254,11 @@ namespace SistemaInventario.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task CargarRolesAsync(CrearUsuarioViewModel modelo)
+        private async Task<List<SelectListItem>> ObtenerOpcionesRolesAsync()
         {
             var roles = await servicioUsuarios.ObtenerRolesAsync();
 
-            modelo.RolesDisponibles = roles
+            return roles
                 .Select(r => new SelectListItem
                 {
                     Value = r.Id,

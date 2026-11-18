@@ -1,24 +1,26 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SistemaInventario.Configuracion;
 using SistemaInventario.Data;
 using SistemaInventario.Data.Inicializacion;
 using SistemaInventario.Models;
-using SistemaInventario.Servicios;
 using SistemaInventario.Seguridad;
-using Microsoft.AspNetCore.Authorization;
 using SistemaInventario.Seguridad.Autorizacion;
-
-
-
+using SistemaInventario.Servicios;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "Connection string 'DefaultConnection' not found.");
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
 builder.Services
     .AddIdentity<ApplicationUser, ApplicationRole>(options =>
     {
@@ -28,12 +30,16 @@ builder.Services
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
 builder.Services.AddControllersWithViews();
+
 builder.Services.AddScoped<InicializadorSeguridad>();
 builder.Services.AddScoped<InicializadorAdministrador>();
+
 builder.Services.Configure<AdministradorInicialOptions>(
     builder.Configuration.GetSection(
         AdministradorInicialOptions.Seccion));
+
 builder.Services.AddScoped<ServicioAutenticacion>();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -41,7 +47,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Cuenta/Login";
     options.LogoutPath = "/Cuenta/Logout";
     options.AccessDeniedPath = "/Cuenta/AccesoDenegado";
-
     options.EventsType = typeof(EventosCookieAutenticacion);
 });
 
@@ -51,7 +56,6 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
     options.ValidationInterval = TimeSpan.Zero;
 });
-
 
 builder.Services.AddScoped<IAuthorizationHandler, ManejadorPermiso>();
 
@@ -71,7 +75,7 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddScoped<ServicioExistencias>();
 builder.Services.AddScoped<ServicioUsuarios>();
-
+builder.Services.AddScoped<ServicioEdicionUsuarios>();
 
 var app = builder.Build();
 
@@ -88,7 +92,6 @@ await using (var scope = app.Services.CreateAsyncScope())
     await inicializadorAdministrador.InicializarAsync();
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -96,7 +99,6 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
