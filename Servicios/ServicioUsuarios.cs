@@ -5,13 +5,39 @@ using SistemaInventario.Data;
 using SistemaInventario.Models;
 using SistemaInventario.Seguridad;
 using SistemaInventario.Servicios.Resultados;
+using SistemaInventario.ViewModels;
 
 namespace SistemaInventario.Servicios
 {
     public class ServicioUsuarios(
     ApplicationDbContext context,
     UserManager<ApplicationUser> userManager)
+
+        
     {
+        public async Task<List<UsuarioListadoViewModel>> ConsultarAsync()
+        {
+            return await context.Users
+                .AsNoTracking()
+                .OrderBy(u => u.UserName)
+                .Select(u => new UsuarioListadoViewModel
+                {
+                    Id = u.Id,
+                    Nombre = u.Nombre,
+                    Usuario = u.UserName ?? string.Empty,
+                    Activo = u.Activo,
+
+                    Roles = (
+                        from asignacion in context.UserRoles
+                        join rol in context.Roles
+                            on asignacion.RoleId equals rol.Id
+                        where asignacion.UserId == u.Id
+                        orderby rol.Name
+                        select rol.Name ?? string.Empty
+                    ).ToList()
+                })
+                .ToListAsync();
+        }
         public async Task<List<ApplicationRole>> ObtenerRolesAsync()
         {
             return await context.Roles

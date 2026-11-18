@@ -14,6 +14,29 @@ namespace SistemaInventario.Controllers
         ILogger<UsuariosController> logger) : Controller
     {
         [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            try
+            {
+                var usuarios = await servicioUsuarios.ConsultarAsync();
+
+                return View(usuarios);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error al consultar usuarios.");
+
+                Response.StatusCode =
+                    StatusCodes.Status500InternalServerError;
+
+                ViewData["ErrorConsulta"] =
+                    "No fue posible cargar los usuarios. Inténtelo nuevamente.";
+
+                return View(new List<UsuarioListadoViewModel>());
+            }
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Crear()
         {
             var modelo = new CrearUsuarioViewModel();
@@ -51,7 +74,7 @@ namespace SistemaInventario.Controllers
                     {
                         TempData["Exito"] = "Usuario creado correctamente.";
 
-                        return RedirectToAction(nameof(Crear));
+                        return RedirectToAction(nameof(Index));
                     }
 
                     foreach (var error in resultado.Errores)
@@ -61,9 +84,7 @@ namespace SistemaInventario.Controllers
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(
-                        ex,
-                        "Error al crear un usuario.");
+                    logger.LogError(ex, "Error al crear un usuario.");
 
                     Response.StatusCode =
                         StatusCodes.Status500InternalServerError;

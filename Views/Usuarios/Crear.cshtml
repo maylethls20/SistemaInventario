@@ -6,13 +6,6 @@
 
 <h1>Crear usuario</h1>
 
-@if (TempData["Exito"] is string mensaje)
-{
-    <div class="alert alert-success" role="status">
-        @mensaje
-    </div>
-}
-
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">
         <form asp-area=""
@@ -103,7 +96,8 @@
                 Crear usuario
             </button>
 
-            <a asp-controller="Home"
+            <a asp-area=""
+               asp-controller="Usuarios"
                asp-action="Index"
                class="btn btn-secondary">
                 Cancelar
