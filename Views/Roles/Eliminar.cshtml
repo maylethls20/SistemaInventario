@@ -1,0 +1,17 @@
+@model SistemaInventario.ViewModels.Roles.RolViewModel
+@{ ViewData["Title"] = "Eliminar rol"; }
+<h1>Eliminar rol</h1>
+@if (Model.EsAdministrador || Model.UsuariosAsignados > 0)
+{
+    <div class="alert alert-warning" role="alert">No se puede eliminar Administrador ni un rol asignado a usuarios.</div>
+}
+else
+{
+    <p>¿Desea eliminar el rol <strong>@Model.Nombre</strong> y sus asignaciones de permisos?</p>
+    <form asp-action="ConfirmarEliminacion" method="post">
+        <input type="hidden" name="Id" value="@Model.Id" />
+        <input type="hidden" name="Version" value="@Model.Version" />
+        <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+    </form>
+}
+<p class="mt-3"><a asp-action="Index">Volver al listado</a></p>

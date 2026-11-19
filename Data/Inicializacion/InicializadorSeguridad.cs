@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SistemaInventario.Models;
 using SistemaInventario.Seguridad;
@@ -46,6 +46,7 @@ namespace SistemaInventario.Data.Inicializacion
 
         private async Task CrearRolesAsync()
         {
+            var primeraInicializacion = !await context.Roles.AnyAsync();
             var rolesIniciales = new[]
             {
                 (Nombre: RolesSistema.Administrador,
@@ -67,6 +68,9 @@ namespace SistemaInventario.Data.Inicializacion
             foreach (var datosRol in rolesIniciales)
             {
                 var rol = await roleManager.FindByNameAsync(datosRol.Nombre);
+                // No recrear los roles iniciales que un administrador renombró o eliminó.
+                if (rol is null && !primeraInicializacion && datosRol.Nombre != RolesSistema.Administrador)
+                    continue;
                 var esNuevo = rol is null;
 
                 if (rol is null)

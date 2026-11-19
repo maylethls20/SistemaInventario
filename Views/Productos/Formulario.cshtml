@@ -1,0 +1,18 @@
+@model SistemaInventario.ViewModels.Productos.ProductoViewModel
+@{ ViewData["Title"] = Model.Id == 0 ? "Crear producto" : "Editar producto"; }
+<h1>@ViewData["Title"]</h1>
+<p>Las existencias comienzan en cero y solo se modifican mediante movimientos.</p>
+<form asp-action="Guardar" method="post" class="formulario">
+    <input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3"><label asp-for="Codigo" class="form-label"></label><input asp-for="Codigo" maxlength="30" class="form-control" aria-describedby="codigo-error" /><span asp-validation-for="Codigo" id="codigo-error" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" maxlength="100" class="form-control" aria-describedby="nombre-error" /><span asp-validation-for="Nombre" id="nombre-error" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Descripcion" class="form-label"></label><textarea asp-for="Descripcion" maxlength="300" class="form-control"></textarea></div>
+    <div class="mb-3"><label asp-for="CategoriaId" class="form-label"></label><select asp-for="CategoriaId" asp-items="Model.Categorias" class="form-select"><option value="">Seleccione una categoría</option></select></div>
+    <div class="mb-3"><label asp-for="MarcaId" class="form-label"></label><select asp-for="MarcaId" asp-items="Model.Marcas" class="form-select"><option value="">Seleccione una marca</option></select></div>
+    <div class="mb-3"><label asp-for="CostoReferencia" class="form-label"></label><input asp-for="CostoReferencia" type="number" min="0" step="0.01" class="form-control" aria-describedby="montos-ayuda" /></div>
+    <div class="mb-3"><label asp-for="PrecioVenta" class="form-label"></label><input asp-for="PrecioVenta" type="number" min="0" step="0.01" class="form-control" aria-describedby="montos-ayuda" /></div>
+    <p id="montos-ayuda">Montos no negativos, con un máximo de dos decimales. Precio de venta informativo.</p>
+    <button type="submit" class="btn btn-primary">Guardar</button> <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

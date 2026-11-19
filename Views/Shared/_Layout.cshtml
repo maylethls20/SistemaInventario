@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Authorization
 @using SistemaInventario.Seguridad
 @inject IAuthorizationService AuthorizationService
 
@@ -21,8 +21,9 @@
           asp-append-version="true" />
 </head>
 <body>
+    <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand"
                    asp-area=""
@@ -38,12 +39,12 @@
                         aria-controls="menuPrincipal"
                         aria-expanded="false"
                         aria-label="Mostrar u ocultar el menú">
-                    <span class="navbar-toggler-icon"></span>
+                    Menú
                 </button>
 
                 <div id="menuPrincipal"
-                     class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                     class="navbar-collapse collapse d-xl-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 flex-wrap">
                         <li class="nav-item">
                             <a class="nav-link text-dark"
                                asp-area=""
@@ -89,6 +90,34 @@
                                 </a>
                             </li>
                         }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarProductos)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Productos" asp-action="Index">Productos</a></li>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AdministrarCategorias)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Categorias" asp-action="Index">Categorías</a></li>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AdministrarMarcas)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Marcas" asp-action="Index">Marcas</a></li>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AdministrarProveedores)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Proveedores" asp-action="Index">Proveedores</a></li>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarAlertas)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Alertas" asp-action="Index">Existencias bajas</a></li>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AdministrarRoles)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Roles" asp-action="Index">Roles y permisos</a></li>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarAuditoria)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Auditoria" asp-action="Index">Auditoría</a></li>
+                        }
                     </ul>
 
                     <partial name="_LoginPartial" />
@@ -98,7 +127,7 @@
     </header>
 
     <div class="container">
-        <main role="main" class="pb-3">
+        <main id="contenido" role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
