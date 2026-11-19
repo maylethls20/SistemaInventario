@@ -8,6 +8,7 @@ using SistemaInventario.Models;
 using SistemaInventario.Seguridad;
 using SistemaInventario.Seguridad.Autorizacion;
 using SistemaInventario.Servicios;
+using SistemaInventario.Servicios.Infraestructura;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,7 @@ builder.Services
         options.SignIn.RequireConfirmedAccount = false;
         options.SignIn.RequireConfirmedEmail = false;
         options.Password.RequiredLength = 8;
+        options.Stores.MaxLengthForKeys = 128; // Coincide con las migraciones existentes.
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
@@ -76,6 +78,15 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddScoped<ServicioExistencias>();
 builder.Services.AddScoped<ServicioUsuarios>();
 builder.Services.AddScoped<ServicioEdicionUsuarios>();
+
+builder.Services.AddScoped<VersionRegistro>();
+builder.Services.AddScoped<OperacionInventario>();
+builder.Services.AddScoped<ServicioRoles>();
+builder.Services.AddScoped<ServicioCategorias>();
+builder.Services.AddScoped<ServicioMarcas>();
+builder.Services.AddScoped<ServicioProveedores>();
+builder.Services.AddScoped<ServicioProductos>();
+builder.Services.AddScoped<ServicioAuditoria>();
 
 var app = builder.Build();
 
