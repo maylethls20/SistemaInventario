@@ -1,0 +1,50 @@
+@model AjusteViewModel
+@{ ViewData["Title"] = "Registrar ajuste"; }
+<h1>Registrar ajuste de inventario</h1>
+<partial name="_MensajesOperacion" />
+<p>Use un ajuste para corregir diferencias entre la existencia registrada y el conteo físico. El ajuste es un movimiento nuevo: los movimientos anteriores no se modifican. Ejemplo: existencia registrada 10 y conteo físico 8 → disminución de 2.</p>
+<form asp-action="Registrar" method="post" data-un-envio>
+    <input asp-for="ClaveOperacion" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+    <div class="mb-3">
+        <label asp-for="ProductoId" class="form-label"></label>
+        <select asp-for="ProductoId" asp-items="Model.Productos" class="form-select" aria-describedby="error-ProductoId">
+            <option value="">Seleccione un producto</option>
+        </select>
+        <span asp-validation-for="ProductoId" id="error-ProductoId" class="text-danger"></span>
+    </div>
+
+    <fieldset class="mb-3">
+        <legend class="fs-6">Tipo de ajuste</legend>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" asp-for="Tipo" id="ajuste-aumento" value="@TipoAjuste.Aumento" />
+            <label class="form-check-label" for="ajuste-aumento">Aumento</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" asp-for="Tipo" id="ajuste-disminucion" value="@TipoAjuste.Disminucion" />
+            <label class="form-check-label" for="ajuste-disminucion">Disminución</label>
+        </div>
+        <span asp-validation-for="Tipo" class="text-danger d-block"></span>
+    </fieldset>
+
+    <div class="mb-3" style="max-width: 14rem">
+        <label asp-for="Cantidad" class="form-label"></label>
+        <input asp-for="Cantidad" type="number" min="1" max="@NucleoMovimientos.CantidadMaxima" step="1" inputmode="numeric" class="form-control" aria-describedby="error-Cantidad" />
+        <span asp-validation-for="Cantidad" id="error-Cantidad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Justificacion" class="form-label"></label>
+        <textarea asp-for="Justificacion" class="form-control" rows="3" maxlength="300" aria-describedby="error-Justificacion ayuda-Justificacion"></textarea>
+        <div id="ayuda-Justificacion" class="form-text">Obligatoria. Máximo 300 caracteres.</div>
+        <span asp-validation-for="Justificacion" id="error-Justificacion" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Registrar ajuste</button>
+    <a asp-controller="Existencias" asp-action="Index" class="btn btn-secondary">Ver existencias</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/movimientos.js" asp-append-version="true"></script>
+}

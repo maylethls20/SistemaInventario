@@ -56,6 +56,10 @@ namespace SistemaInventario.Data.Configurations
 
             builder.HasIndex(m => m.FechaRegistro);
 
+            builder.HasIndex(m => m.ClaveOperacion)
+                .IsUnique()
+                .HasFilter("[ClaveOperacion] IS NOT NULL");
+
             builder.ToTable("Movimientos", table =>
             {
                 table.HasCheckConstraint(

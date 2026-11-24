@@ -16,4 +16,12 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15" />
   </ItemGroup>
 
+  <!-- El proyecto de pruebas vive dentro del repositorio; no debe compilarse como parte de la aplicación web. -->
+  <ItemGroup>
+    <Compile Remove="Pruebas\**" />
+    <Content Remove="Pruebas\**" />
+    <EmbeddedResource Remove="Pruebas\**" />
+    <None Remove="Pruebas\**" />
+  </ItemGroup>
+
 </Project>

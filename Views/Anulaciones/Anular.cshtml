@@ -1,0 +1,86 @@
+@model AnulacionViewModel
+@{ ViewData["Title"] = $"Anular movimiento N.º {Model.MovimientoId}"; }
+<h1>Anular movimiento N.º @Model.MovimientoId</h1>
+<partial name="_MensajesOperacion" />
+<dl class="row">
+    <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">@TextosMovimiento.Tipo(Model.Tipo)</dd>
+    <dt class="col-sm-3">Estado</dt><dd class="col-sm-9">@TextosMovimiento.Estado(Model.Estado)</dd>
+    <dt class="col-sm-3">Fecha</dt><dd class="col-sm-9">@TextosMovimiento.Fecha(Model.FechaUtc)</dd>
+    <dt class="col-sm-3">Responsable</dt><dd class="col-sm-9">@Model.Responsable</dd>
+    @if (Model.Proveedor is not null)
+    {
+        <dt class="col-sm-3">Proveedor</dt><dd class="col-sm-9">@Model.Proveedor</dd>
+    }
+    @if (Model.CompraOrigenId is not null)
+    {
+        <dt class="col-sm-3">Compra de origen</dt><dd class="col-sm-9">N.º @Model.CompraOrigenId</dd>
+    }
+    @if (Model.Referencia is not null)
+    {
+        <dt class="col-sm-3">Referencia</dt><dd class="col-sm-9">@Model.Referencia</dd>
+    }
+    @if (Model.MotivoOriginal is not null)
+    {
+        <dt class="col-sm-3">Motivo o justificación</dt><dd class="col-sm-9">@Model.MotivoOriginal</dd>
+    }
+</dl>
+
+<div class="table-responsive" role="region" aria-label="Efecto de la anulación" tabindex="0">
+    <table class="table table-striped align-middle">
+        <caption>Efecto de la anulación en las existencias.</caption>
+        <thead>
+            <tr>
+                <th scope="col">Producto</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Efecto original</th>
+                <th scope="col">Efecto de la anulación</th>
+                <th scope="col">Existencia actual</th>
+                <th scope="col">Existencia después de anular</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.Detalles)
+            {
+                <tr>
+                    <td>@d.Producto@(d.ProductoActivo ? "" : " (inactivo)")</td>
+                    <td>@d.Cantidad</td>
+                    <td>@(d.EfectoOriginal > 0 ? "Suma" : "Descuenta")</td>
+                    <td>@(d.EfectoOriginal > 0 ? "Descuenta" : "Suma")</td>
+                    <td>@d.ExistenciaActual</td>
+                    <td>@d.ExistenciaResultante</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.PuedeAnular)
+{
+    <div class="alert alert-warning" role="alert">
+        <p class="mb-1">Este movimiento no se puede anular:</p>
+        <ul class="mb-0">
+            @foreach (var i in Model.Impedimentos) { <li>@i</li> }
+        </ul>
+    </div>
+    <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+}
+else
+{
+    <form asp-action="Anular" method="post" data-un-envio>
+        <input asp-for="ClaveOperacion" type="hidden" />
+        <input asp-for="MovimientoId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Motivo" class="form-label"></label>
+            <textarea asp-for="Motivo" class="form-control" rows="3" maxlength="300" aria-describedby="error-Motivo ayuda-Motivo"></textarea>
+            <div id="ayuda-Motivo" class="form-text">Obligatorio. Máximo 300 caracteres. Esta acción no se puede deshacer.</div>
+            <span asp-validation-for="Motivo" id="error-Motivo" class="text-danger"></span>
+        </div>
+        <button class="btn btn-danger" type="submit">Confirmar anulación</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </form>
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/movimientos.js" asp-append-version="true"></script>
+}

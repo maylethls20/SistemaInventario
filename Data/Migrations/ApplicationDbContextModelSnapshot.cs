@@ -333,6 +333,9 @@ namespace SistemaInventario.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MovimientoId"));
 
+                    b.Property<Guid?>("ClaveOperacion")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int?>("CompraOrigenId")
                         .HasColumnType("int");
 
@@ -368,6 +371,10 @@ namespace SistemaInventario.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("MovimientoId");
+
+                    b.HasIndex("ClaveOperacion")
+                        .IsUnique()
+                        .HasFilter("[ClaveOperacion] IS NOT NULL");
 
                     b.HasIndex("CompraOrigenId");
 

@@ -77,6 +77,45 @@
                             </li>
                         }
 
+                        @{
+                            var puedeEntradas = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.RegistrarEntradas)).Succeeded;
+                            var puedeSalidas = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.RegistrarSalidas)).Succeeded;
+                            var puedeDevoluciones = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.RegistrarDevoluciones)).Succeeded;
+                            var puedeAjustes = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.RegistrarAjustes)).Succeeded;
+                            var puedeAnular = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AnularMovimientos)).Succeeded;
+                        }
+                        @if (puedeEntradas || puedeSalidas || puedeDevoluciones || puedeAjustes || puedeAnular)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="menuMovimientos" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Movimientos
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="menuMovimientos">
+                                    @if (puedeEntradas)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Entradas" asp-action="Registrar">Registrar entrada</a></li>
+                                    }
+                                    @if (puedeSalidas)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Salidas" asp-action="Registrar">Registrar salida</a></li>
+                                    }
+                                    @if (puedeDevoluciones)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Devoluciones" asp-action="Index">Devoluciones a proveedores</a></li>
+                                    }
+                                    @if (puedeAjustes)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Ajustes" asp-action="Registrar">Registrar ajuste</a></li>
+                                    }
+                                    @if (puedeAnular)
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Anulaciones" asp-action="Index">Anular movimientos</a></li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+
                         @if ((await AuthorizationService.AuthorizeAsync(
                             User,
                             PermisosSistema.AdministrarUsuarios)).Succeeded)

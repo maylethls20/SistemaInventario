@@ -25,6 +25,10 @@ namespace SistemaInventario.Models
         public EstadoMovimiento Estado { get; set; }
             = EstadoMovimiento.Vigente;
 
+        // Identificador único del formulario que originó el movimiento.
+        // Evita aplicar dos veces la misma operación por reenvíos o doble clic.
+        public Guid? ClaveOperacion { get; set; }
+
         public ApplicationUser Usuario { get; set; } = null!;
 
         public Proveedor? Proveedor { get; set; }

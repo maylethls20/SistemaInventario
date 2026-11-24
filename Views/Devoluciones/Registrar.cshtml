@@ -1,0 +1,64 @@
+@model DevolucionViewModel
+@{ ViewData["Title"] = $"Devolución de la compra N.º {Model.CompraId}"; }
+<h1>Devolución de la compra N.º @Model.CompraId</h1>
+<partial name="_MensajesOperacion" />
+<dl class="row">
+    <dt class="col-sm-3">Fecha de la compra</dt><dd class="col-sm-9">@TextosMovimiento.Fecha(Model.FechaCompraUtc)</dd>
+    <dt class="col-sm-3">Proveedor</dt><dd class="col-sm-9">@Model.Proveedor@(Model.ProveedorActivo ? "" : " (inactivo)")</dd>
+    <dt class="col-sm-3">Referencia</dt><dd class="col-sm-9">@Model.Referencia</dd>
+</dl>
+<form asp-action="Registrar" method="post" data-un-envio>
+    <input asp-for="ClaveOperacion" type="hidden" />
+    <input asp-for="CompraId" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+    <p>Indique la cantidad a devolver solo en los productos que se devuelven; deje vacíos los demás. Cantidad pendiente = cantidad comprada − devoluciones vigentes de esta compra.</p>
+    <div class="table-responsive" role="region" aria-label="Productos de la compra" tabindex="0">
+        <table class="table table-striped align-middle">
+            <caption>Productos incluidos en la compra.</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Comprado</th>
+                    <th scope="col">Devuelto</th>
+                    <th scope="col">Pendiente</th>
+                    <th scope="col">Existencia actual</th>
+                    <th scope="col">Cantidad a devolver</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.Lineas.Count; i++)
+                {
+                    var l = Model.Lineas[i];
+                    <tr>
+                        <td>@l.Producto@(l.ProductoActivo ? "" : " (inactivo)")</td>
+                        <td>@l.Comprada</td>
+                        <td>@l.Devuelta</td>
+                        <td>@l.Pendiente</td>
+                        <td>@l.Existencia</td>
+                        <td style="max-width: 10rem">
+                            <input type="hidden" name="Lineas[@i].ProductoId" value="@l.ProductoId" />
+                            <label class="visually-hidden" for="Lineas_@(i)__Cantidad">Cantidad a devolver de @l.Producto</label>
+                            <input class="form-control" type="number" min="1" max="@Math.Max(1, Math.Min(l.Pendiente, l.Existencia))" step="1" inputmode="numeric"
+                                   id="Lineas_@(i)__Cantidad" name="Lineas[@i].Cantidad" value="@l.Cantidad" disabled="@(l.Pendiente <= 0)" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Motivo" class="form-label"></label>
+        <textarea asp-for="Motivo" class="form-control" rows="2" maxlength="300" aria-describedby="error-Motivo ayuda-Motivo"></textarea>
+        <div id="ayuda-Motivo" class="form-text">Obligatorio. Máximo 300 caracteres. No se generan reembolsos ni notas de crédito.</div>
+        <span asp-validation-for="Motivo" id="error-Motivo" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Registrar devolución</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver a las compras</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/movimientos.js" asp-append-version="true"></script>
+}

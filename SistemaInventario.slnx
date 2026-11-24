@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="SistemaInventario.csproj" />
+  <Project Path="Pruebas/SistemaInventario.Pruebas/SistemaInventario.Pruebas.csproj" />
 </Solution>

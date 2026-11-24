@@ -9,6 +9,7 @@ using SistemaInventario.Seguridad;
 using SistemaInventario.Seguridad.Autorizacion;
 using SistemaInventario.Servicios;
 using SistemaInventario.Servicios.Infraestructura;
+using SistemaInventario.Servicios.Movimientos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,7 +34,17 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Mensajes de enlace de datos en español (por ejemplo, cantidades con decimales o texto).
+    var mensajes = options.ModelBindingMessageProvider;
+    mensajes.SetAttemptedValueIsInvalidAccessor((valor, campo) => $"El valor '{valor}' no es válido para {campo}. Ingrese un número entero.");
+    mensajes.SetValueIsInvalidAccessor(valor => $"El valor '{valor}' no es válido.");
+    mensajes.SetValueMustBeANumberAccessor(campo => $"El campo {campo} debe ser un número entero.");
+    mensajes.SetValueMustNotBeNullAccessor(valor => $"El valor '{valor}' no es válido.");
+    mensajes.SetUnknownValueIsInvalidAccessor(campo => $"El valor indicado no es válido para {campo}.");
+    mensajes.SetNonPropertyAttemptedValueIsInvalidAccessor(valor => $"El valor '{valor}' no es válido.");
+});
 
 builder.Services.AddScoped<InicializadorSeguridad>();
 builder.Services.AddScoped<InicializadorAdministrador>();
@@ -87,6 +98,14 @@ builder.Services.AddScoped<ServicioMarcas>();
 builder.Services.AddScoped<ServicioProveedores>();
 builder.Services.AddScoped<ServicioProductos>();
 builder.Services.AddScoped<ServicioAuditoria>();
+
+// Movimientos de inventario (RF-010, RF-011, RF-013, RF-018, RF-019).
+builder.Services.AddScoped<NucleoMovimientos>();
+builder.Services.AddScoped<ServicioEntradas>();
+builder.Services.AddScoped<ServicioSalidas>();
+builder.Services.AddScoped<ServicioDevoluciones>();
+builder.Services.AddScoped<ServicioAjustes>();
+builder.Services.AddScoped<ServicioAnulaciones>();
 
 var app = builder.Build();
 

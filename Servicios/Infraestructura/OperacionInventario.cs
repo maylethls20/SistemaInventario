@@ -8,9 +8,12 @@ using SistemaInventario.Models;
 namespace SistemaInventario.Servicios.Infraestructura;
 public sealed class OperacionInventario(ApplicationDbContext db, IAuthorizationService autorizacion)
 {
-    public async Task EjecutarAsync(ClaimsPrincipal actor, string permiso, Func<Task> accion)
+    // Los movimientos usan ReadCommitted con bloqueos explícitos (UPDLOCK/HOLDLOCK y sp_getapplock)
+    // para evitar los interbloqueos por rangos de Serializable. El resto conserva Serializable.
+    public async Task EjecutarAsync(ClaimsPrincipal actor, string permiso, Func<Task> accion,
+        IsolationLevel aislamiento = IsolationLevel.Serializable)
     {
-        await using var transaccion = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        await using var transaccion = await db.Database.BeginTransactionAsync(aislamiento);
         if (!(await autorizacion.AuthorizeAsync(actor, permiso)).Succeeded)
             throw new ReglaNegocioException("No tiene autorización para realizar esta operación.");
         await accion();
