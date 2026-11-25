@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -70,7 +70,8 @@ namespace SistemaInventario.Controllers
                         modelo.Contrasena,
                         modelo.Activo,
                         modelo.RolesSeleccionados,
-                        responsableId);
+                        responsableId,
+                        modelo.Correo);
 
                     if (resultado.Exitoso)
                     {

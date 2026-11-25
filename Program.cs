@@ -10,6 +10,8 @@ using SistemaInventario.Seguridad.Autorizacion;
 using SistemaInventario.Servicios;
 using SistemaInventario.Servicios.Infraestructura;
 using SistemaInventario.Servicios.Movimientos;
+using SistemaInventario.Servicios.Correo;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,6 +57,28 @@ builder.Services.Configure<AdministradorInicialOptions>(
         AdministradorInicialOptions.Seccion));
 
 builder.Services.AddScoped<ServicioAutenticacion>();
+builder.Services.AddOptions<RecuperacionCuentaOptions>()
+    .Bind(builder.Configuration.GetSection(RecuperacionCuentaOptions.Seccion))
+    .Validate(o => o.EsValida(), "Configure la URL HTTPS pública y el servicio SMTP antes de habilitar la recuperación.")
+    .ValidateOnStart();
+builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
+builder.Services.AddScoped<IEmisorCorreoCuenta, EmisorCorreoCuenta>();
+builder.Services.AddScoped<ServicioRecuperacionCuenta>();
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        await context.HttpContext.Response.WriteAsync("Demasiados intentos. Espere 15 minutos e inténtelo nuevamente.", ct);
+    };
+    o.AddPolicy("recuperacion", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "sin-direccion",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 15, Window = TimeSpan.FromMinutes(15), QueueLimit = 0, AutoReplenishment = true
+        }));
+});
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -135,6 +159,7 @@ else
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

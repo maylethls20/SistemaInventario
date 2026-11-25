@@ -13,6 +13,10 @@ using SistemaInventario.Seguridad;
 using SistemaInventario.Seguridad.Autorizacion;
 using SistemaInventario.Servicios.Infraestructura;
 using SistemaInventario.Servicios.Movimientos;
+using SistemaInventario.Configuracion;
+using SistemaInventario.Servicios;
+using SistemaInventario.Servicios.Correo;
+using Microsoft.AspNetCore.DataProtection;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 
@@ -49,6 +53,18 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
 
         var servicios = new ServiceCollection();
         servicios.AddLogging();
+        servicios.AddDataProtection().UseEphemeralDataProtectionProvider();
+        servicios.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
+        servicios.Configure<RecuperacionCuentaOptions>(o =>
+        {
+            o.Habilitada = true;
+            o.UrlPublica = "https://inventario.example.invalid";
+        });
+        servicios.AddSingleton<EmisorCorreoPruebas>();
+        servicios.AddSingleton<IEmisorCorreoCuenta>(sp => sp.GetRequiredService<EmisorCorreoPruebas>());
+        servicios.AddScoped<ServicioRecuperacionCuenta>();
+        servicios.AddScoped<ServicioUsuarios>();
+        servicios.AddScoped<ServicioEdicionUsuarios>();
         servicios.AddSingleton(Interruptor);
         servicios.AddSingleton<InterceptorFallaAuditoria>();
         servicios.AddDbContext<ApplicationDbContext>((sp, o) => o
@@ -61,7 +77,8 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
             })
             .AddRoles<ApplicationRole>()
             .AddErrorDescriber<ErroresIdentityEspanol>()
-            .AddEntityFrameworkStores<ApplicationDbContext>();
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
         servicios.AddAuthorizationCore(options =>
         {
             foreach (var permiso in CatalogoPermisos.Todos)
@@ -162,6 +179,8 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
             Activo = true,
             SecurityStamp = Guid.NewGuid().ToString()
         };
+        // Credencial pública solo de cuentas efímeras de SistemaInventarioPruebas, para comprobaciones de navegador.
+        usuario.PasswordHash = new PasswordHasher<ApplicationUser>().HashPassword(usuario, "Solo-Pruebas1!");
         db.Users.Add(usuario);
         var rolId = await db.Roles.Where(r => r.Name == rol).Select(r => r.Id).SingleAsync();
         db.UserRoles.Add(new IdentityUserRole<string> { UserId = usuario.Id, RoleId = rolId });

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SistemaInventario.Models;
 
@@ -16,6 +16,11 @@ namespace SistemaInventario.Data.Configurations
             builder.Property(u => u.UserName)
                 .IsRequired()
                 .HasMaxLength(50);
+
+            builder.HasIndex(u => u.NormalizedEmail)
+                .HasDatabaseName("EmailIndex")
+                .IsUnique()
+                .HasFilter("[NormalizedEmail] IS NOT NULL");
 
             builder.Property(u => u.Activo)
                 .IsRequired();

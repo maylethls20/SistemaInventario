@@ -1,4 +1,4 @@
-﻿namespace SistemaInventario.ViewModels
+namespace SistemaInventario.ViewModels
 {
     public class UsuarioListadoViewModel
     {
@@ -7,6 +7,10 @@
         public string Nombre { get; set; } = string.Empty;
 
         public string Usuario { get; set; } = string.Empty;
+
+        public string? Correo { get; set; }
+
+        public bool CorreoConfirmado { get; set; }
 
         public bool Activo { get; set; }
 

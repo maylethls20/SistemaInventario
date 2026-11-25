@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -27,6 +27,11 @@ namespace SistemaInventario.ViewModels
 
         [Display(Name = "Cuenta activa")]
         public bool Activo { get; set; } = true;
+
+        [EmailAddress(ErrorMessage = "Ingrese un correo electrónico válido.")]
+        [StringLength(256, ErrorMessage = "El correo admite hasta 256 caracteres.")]
+        [Display(Name = "Correo electrónico")]
+        public string? Correo { get; set; }
 
         [Required(ErrorMessage = "Seleccione al menos un rol.")]
         [MinLength(1,

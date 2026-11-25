@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SistemaInventario.Data;
@@ -24,6 +24,8 @@ namespace SistemaInventario.Servicios
                     Nombre = u.Nombre,
                     Usuario = u.UserName ?? string.Empty,
                     Activo = u.Activo,
+                    Correo = u.Email,
+                    CorreoConfirmado = u.EmailConfirmed,
 
                     Roles = (
                         from asignacion in context.UserRoles
@@ -51,7 +53,8 @@ namespace SistemaInventario.Servicios
             string contrasena,
             bool activo,
             IReadOnlyCollection<string>? rolesSeleccionados,
-            string responsableId)
+            string responsableId,
+            string? correo = null)
         {
             nombre = nombre?.Trim() ?? string.Empty;
             usuario = usuario?.Trim() ?? string.Empty;
@@ -74,6 +77,10 @@ namespace SistemaInventario.Servicios
                 return ResultadoOperacion.Fallido(
                     "La contraseña debe tener al menos 8 caracteres.");
             }
+
+            correo = CorreoUsuario.Normalizar(correo);
+            if (!CorreoUsuario.EsValido(correo))
+                return ResultadoOperacion.Fallido("Ingrese un correo electrónico válido de hasta 256 caracteres.");
 
             var idsRoles = rolesSeleccionados?
                 .Distinct()
@@ -121,10 +128,15 @@ namespace SistemaInventario.Servicios
                     "El nombre de usuario ya está registrado.");
             }
 
+            if (correo is not null && await context.Users.AnyAsync(u => u.NormalizedEmail == userManager.NormalizeEmail(correo)))
+                return ResultadoOperacion.Fallido("El correo electrónico ya está registrado.");
+
             var cuenta = new ApplicationUser
             {
                 Nombre = nombre,
                 UserName = usuario,
+                Email = correo,
+                EmailConfirmed = false,
                 Activo = activo
             };
 

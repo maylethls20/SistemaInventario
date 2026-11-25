@@ -1,0 +1,22 @@
+@model SistemaInventario.ViewModels.RestablecerContrasenaViewModel
+@{ ViewData["Title"] = "Restablecer contraseña"; }
+<h1>Restablecer contraseña</h1>
+<form asp-action="Restablecer" method="post" class="col-md-6">
+    <input asp-for="UsuarioId" type="hidden" />
+    <input asp-for="Codigo" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Contrasena" class="form-label"></label>
+        <input asp-for="Contrasena" class="form-control" autocomplete="new-password" maxlength="128" aria-describedby="clave-ayuda clave-error" />
+        <div id="clave-ayuda" class="form-text">Entre 8 y 128 caracteres, con mayúscula, minúscula, número y símbolo.</div>
+        <span asp-validation-for="Contrasena" id="clave-error" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Confirmacion" class="form-label"></label>
+        <input asp-for="Confirmacion" class="form-control" autocomplete="new-password" maxlength="128" aria-describedby="confirmacion-error" />
+        <span asp-validation-for="Confirmacion" id="confirmacion-error" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar nueva contraseña</button>
+    <a asp-controller="Cuenta" asp-action="Login" class="btn btn-secondary">Volver al inicio de sesión</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SistemaInventario.Data;
@@ -24,6 +24,7 @@ namespace SistemaInventario.Servicios
                     Version = u.ConcurrencyStamp ?? string.Empty,
                     Nombre = u.Nombre,
                     Usuario = u.UserName ?? string.Empty,
+                    Correo = u.Email,
 
                     RolesSeleccionados = context.UserRoles
                         .Where(asignacion => asignacion.UserId == u.Id)
@@ -58,6 +59,10 @@ namespace SistemaInventario.Servicios
                 return ResultadoOperacion.Fallido(
                     "El usuario es obligatorio y admite hasta 50 caracteres.");
             }
+
+            var correo = CorreoUsuario.Normalizar(modelo.Correo);
+            if (!CorreoUsuario.EsValido(correo))
+                return ResultadoOperacion.Fallido("Ingrese un correo electrónico válido de hasta 256 caracteres.");
 
             var idsRoles = modelo.RolesSeleccionados?
                 .Distinct()
@@ -144,6 +149,10 @@ namespace SistemaInventario.Servicios
                     "El nombre de usuario ya está registrado.");
             }
 
+            if (correo is not null && await context.Users.AnyAsync(u => u.Id != cuenta.Id && u.NormalizedEmail == userManager.NormalizeEmail(correo)))
+                return ResultadoOperacion.Fallido("El correo electrónico ya está registrado.");
+
+            var correoCambio = !string.Equals(cuenta.Email, correo, StringComparison.Ordinal);
             var rolesActuales =
                 await userManager.GetRolesAsync(cuenta);
 
@@ -198,7 +207,7 @@ namespace SistemaInventario.Servicios
 
             var datosCambiaron =
                 cuenta.Nombre != nombre ||
-                cuenta.UserName != usuario;
+                cuenta.UserName != usuario || correoCambio;
 
             if (!datosCambiaron &&
                 rolesPorQuitar.Length == 0 &&
@@ -209,6 +218,8 @@ namespace SistemaInventario.Servicios
 
             cuenta.Nombre = nombre;
             cuenta.UserName = usuario;
+            cuenta.Email = correo;
+            if (correoCambio) cuenta.EmailConfirmed = false;
 
             var resultadoDatos = await userManager.UpdateAsync(cuenta);
 

@@ -1,0 +1,11 @@
+@model SistemaInventario.ViewModels.EnlaceCuentaViewModel
+@{ ViewData["Title"] = "Confirmar correo electrónico"; }
+<h1>Confirmar correo electrónico</h1>
+<p>Confirme que desea asociar este correo a su cuenta.</p>
+<form asp-action="ConfirmarCorreo" method="post">
+    <input asp-for="UsuarioId" type="hidden" />
+    <input asp-for="Codigo" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <button type="submit" class="btn btn-primary">Confirmar mi correo</button>
+    <a asp-controller="Cuenta" asp-action="Login" class="btn btn-secondary">Volver al inicio de sesión</a>
+</form>

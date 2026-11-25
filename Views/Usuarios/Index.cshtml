@@ -1,4 +1,4 @@
-﻿@model List<SistemaInventario.ViewModels.UsuarioListadoViewModel>
+@model List<SistemaInventario.ViewModels.UsuarioListadoViewModel>
 
 @{
     ViewData["Title"] = "Usuarios";
@@ -56,6 +56,7 @@ else
                 <tr>
                     <th scope="col">Nombre</th>
                     <th scope="col">Usuario</th>
+                    <th scope="col">Correo electrónico</th>
                     <th scope="col">Roles</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Acciones</th>
@@ -71,6 +72,12 @@ else
                     <tr>
                         <td>@usuario.Nombre</td>
                         <td>@usuario.Usuario</td>
+                        <td>@(usuario.Correo ?? "Sin correo")
+                            @if (!string.IsNullOrEmpty(usuario.Correo))
+                            {
+                                <div class="small">@(usuario.CorreoConfirmado ? "Confirmado" : "Pendiente de confirmar")</div>
+                            }
+                        </td>
                         <td>
                             @(usuario.Roles.Count > 0
                                 ? string.Join(", ", usuario.Roles)

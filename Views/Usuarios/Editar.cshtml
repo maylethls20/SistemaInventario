@@ -1,4 +1,4 @@
-﻿@model SistemaInventario.ViewModels.EditarUsuarioViewModel
+@model SistemaInventario.ViewModels.EditarUsuarioViewModel
 
 @{
     ViewData["Title"] = "Editar usuario";
@@ -45,6 +45,13 @@
                 <span asp-validation-for="Usuario"
                       id="usuario-error"
                       class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label"></label>
+                <input asp-for="Correo" type="email" class="form-control" maxlength="256" autocomplete="email" aria-describedby="correo-ayuda correo-error" />
+                <div id="correo-ayuda" class="form-text">Opcional. Para recuperar la contraseña, la persona deberá confirmar que este correo le pertenece.</div>
+                <span asp-validation-for="Correo" id="correo-error" class="text-danger"></span>
             </div>
 
             <fieldset class="mb-3" aria-describedby="roles-error">

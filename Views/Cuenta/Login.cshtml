@@ -1,4 +1,4 @@
-﻿@model SistemaInventario.ViewModels.LoginViewModel
+@model SistemaInventario.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "Iniciar sesión";
@@ -50,9 +50,15 @@
                 Ingresar
             </button>
         </form>
+        @if (Recuperacion.Value.Habilitada)
+        {
+            <p class="mt-3"><a asp-controller="Recuperacion" asp-action="Solicitar">Olvidé mi contraseña</a></p>
+            <p><a asp-controller="Recuperacion" asp-action="SolicitarConfirmacion">Confirmar mi correo electrónico</a></p>
+        }
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+@inject Microsoft.Extensions.Options.IOptions<SistemaInventario.Configuracion.RecuperacionCuentaOptions> Recuperacion
