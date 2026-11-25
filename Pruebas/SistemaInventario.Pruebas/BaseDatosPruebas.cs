@@ -45,8 +45,7 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
     public async Task InitializeAsync()
     {
         var cadena = ObtenerCadenaConexion();
-        if (!cadena.Contains("Pruebas", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Por seguridad, el nombre de la base de pruebas debe contener la palabra 'Pruebas'.");
+        ValidarBasePruebas(cadena);
 
         var servicios = new ServiceCollection();
         servicios.AddLogging();
@@ -99,6 +98,16 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
     public async Task DisposeAsync()
     {
         if (Servicios is not null) await Servicios.DisposeAsync();
+    }
+
+    internal static void ValidarBasePruebas(string cadena)
+    {
+        // Comprobar el catálogo antes de abrir conexiones o eliminar la base. La palabra
+        // "Pruebas" en el servidor, usuario, contraseña u otra opción no autoriza el borrado.
+        var conexion = new SqlConnectionStringBuilder(cadena);
+        if (!string.Equals(conexion.InitialCatalog, NombreBasePruebas, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                $"Las pruebas solo pueden ejecutarse sobre la base '{NombreBasePruebas}'.");
     }
 
     private static string ObtenerCadenaConexion()

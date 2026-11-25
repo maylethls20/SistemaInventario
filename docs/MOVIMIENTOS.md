@@ -66,6 +66,7 @@ dotnet ef migrations add AgregarClaveOperacionMovimiento
 - Cada operación guarda el movimiento, los detalles, las existencias y la auditoría en **una sola transacción**. Si algo falla (incluida la auditoría), no queda ningún cambio.
 - Las operaciones de movimientos usan `READ COMMITTED` con bloqueos explícitos:
   - `sp_getapplock` sobre la clave del formulario: los reenvíos simultáneos se ejecutan uno tras otro y el segundo detecta el duplicado.
+  - En compras, lectura del proveedor con `HOLDLOCK` antes de bloquear los productos. El bloqueo se conserva hasta el commit o rollback y evita que se desactive entre la validación y el guardado.
   - `UPDLOCK, HOLDLOCK, ROWLOCK` sobre los productos, en orden ascendente, antes de validar existencias.
   - Bloqueo de la compra (devoluciones y anulación de devoluciones) y del movimiento a anular. Orden: compra → movimiento → productos.
 - Respaldos en la base de datos: `CK_Productos_ExistenciaActual` (≥ 0), índice único en `MovimientoAnuladoId` (no se puede anular dos veces) e índice único en `ClaveOperacion`.
@@ -83,4 +84,6 @@ Proyecto `Pruebas/SistemaInventario.Pruebas` (xUnit) contra **SQL Server real**.
 dotnet test Pruebas/SistemaInventario.Pruebas/SistemaInventario.Pruebas.csproj
 ```
 
-Para usar otra instancia, defina la variable de entorno `SISTEMAINVENTARIO_PRUEBAS_BD` con una cadena de conexión cuyo nombre de base contenga "Pruebas".
+Para usar otra instancia, defina la variable de entorno `SISTEMAINVENTARIO_PRUEBAS_BD` con una cadena de conexión cuyo nombre de base (`Initial Catalog` o `Database`) sea exactamente `SistemaInventarioPruebas`, sin distinguir mayúsculas. Cualquier otro catálogo se rechaza antes de abrir conexiones o eliminar datos; que otra parte de la cadena contenga "Pruebas" no basta.
+
+Se incluyen pruebas de regresión para las cadenas con un catálogo no autorizado y para la desactivación concurrente del proveedor. Esta última pausa una compra después de validar el proveedor, comprueba que SQL Server rechace una desactivación con `LOCK_TIMEOUT 0` y verifica que sí pueda desactivarse después de confirmar la compra.

@@ -43,8 +43,12 @@ public sealed class ServicioEntradas(ApplicationDbContext db, NucleoMovimientos 
                 int? proveedorId = null;
                 if (tipo == TipoMovimiento.Compra)
                 {
-                    var proveedor = await db.Proveedores.AsNoTracking()
-                        .SingleOrDefaultAsync(p => p.ProveedorId == m.ProveedorId)
+                    // Conservar la lectura hasta el commit: una desactivación concurrente
+                    // debe esperar a que se confirme o revierta la compra.
+                    var proveedor = await db.Proveedores
+                        .FromSql($"SELECT * FROM [dbo].[Proveedores] WITH (HOLDLOCK) WHERE [ProveedorId] = {m.ProveedorId}")
+                        .AsNoTracking()
+                        .SingleOrDefaultAsync()
                         ?? throw new ReglaNegocioException("El proveedor seleccionado no existe.");
                     if (!proveedor.Activo)
                         throw new ReglaNegocioException($"El proveedor {proveedor.Nombre} está inactivo. Las compras requieren un proveedor activo.");
