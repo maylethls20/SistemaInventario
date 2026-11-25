@@ -32,15 +32,16 @@ builder.Services
         options.Stores.MaxLengthForKeys = 128; // Coincide con las migraciones existentes.
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<ErroresIdentityEspanol>()
     .AddDefaultTokenProviders();
 
 builder.Services.AddControllersWithViews(options =>
 {
     // Mensajes de enlace de datos en español (por ejemplo, cantidades con decimales o texto).
     var mensajes = options.ModelBindingMessageProvider;
-    mensajes.SetAttemptedValueIsInvalidAccessor((valor, campo) => $"El valor '{valor}' no es válido para {campo}. Ingrese un número entero.");
+    mensajes.SetAttemptedValueIsInvalidAccessor((valor, campo) => $"El valor '{valor}' no es válido para {campo}.");
     mensajes.SetValueIsInvalidAccessor(valor => $"El valor '{valor}' no es válido.");
-    mensajes.SetValueMustBeANumberAccessor(campo => $"El campo {campo} debe ser un número entero.");
+    mensajes.SetValueMustBeANumberAccessor(campo => $"El campo {campo} debe ser un número válido.");
     mensajes.SetValueMustNotBeNullAccessor(valor => $"El valor '{valor}' no es válido.");
     mensajes.SetUnknownValueIsInvalidAccessor(campo => $"El valor indicado no es válido para {campo}.");
     mensajes.SetNonPropertyAttemptedValueIsInvalidAccessor(valor => $"El valor '{valor}' no es válido.");

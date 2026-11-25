@@ -39,8 +39,12 @@
                         <td style="max-width: 10rem">
                             <input type="hidden" name="Lineas[@i].ProductoId" value="@l.ProductoId" />
                             <label class="visually-hidden" for="Lineas_@(i)__Cantidad">Cantidad a devolver de @l.Producto</label>
-                            <input class="form-control" type="number" min="1" max="@Math.Max(1, Math.Min(l.Pendiente, l.Existencia))" step="1" inputmode="numeric"
-                                   id="Lineas_@(i)__Cantidad" name="Lineas[@i].Cantidad" value="@l.Cantidad" disabled="@(l.Pendiente <= 0)" />
+                            <input class="form-control" type="number" min="1" max="@Math.Min(l.Pendiente, l.Existencia)" step="1" inputmode="numeric"
+                                   id="Lineas_@(i)__Cantidad" name="Lineas[@i].Cantidad" value="@l.Cantidad" disabled="@(l.Pendiente <= 0 || l.Existencia <= 0)" />
+                            @if (l.Pendiente > 0 && l.Existencia <= 0)
+                            {
+                                <span class="form-text">Sin existencias disponibles para devolver.</span>
+                            }
                         </td>
                     </tr>
                 }

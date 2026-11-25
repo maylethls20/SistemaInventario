@@ -54,8 +54,13 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
         servicios.AddDbContext<ApplicationDbContext>((sp, o) => o
             .UseSqlServer(cadena)
             .AddInterceptors(sp.GetRequiredService<InterceptorFallaAuditoria>()));
-        servicios.AddIdentityCore<ApplicationUser>(o => o.Stores.MaxLengthForKeys = 128)
+        servicios.AddIdentityCore<ApplicationUser>(o =>
+            {
+                o.Stores.MaxLengthForKeys = 128;
+                o.Password.RequiredLength = 8;
+            })
             .AddRoles<ApplicationRole>()
+            .AddErrorDescriber<ErroresIdentityEspanol>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
         servicios.AddAuthorizationCore(options =>
         {
