@@ -1,13 +1,51 @@
 @{ ViewData["Title"] = "Privacidad"; }
-<h1>Privacidad</h1>
-<p>Este sistema es un proyecto académico para gestionar inventarios de tecnología y accesorios.</p>
-<h2 class="h4">Datos de las cuentas</h2>
-<p>Se almacenan el nombre, nombre de usuario, roles, estado de la cuenta y, si se proporciona, el correo electrónico y su estado de confirmación. El correo permite confirmar su titularidad y restablecer la contraseña cuando el envío esté habilitado.</p>
-<p>Las contraseñas se almacenan mediante el mecanismo de hash con sal de ASP.NET Identity. La aplicación no permite consultar la contraseña original.</p>
-<h2 class="h4">Sesión y acceso</h2>
-<p>El sistema utiliza cookies para mantener la sesión y proteger los formularios. Las funciones y los datos accesibles dependen de los permisos asignados. Cierre la sesión al terminar, especialmente si utiliza un equipo compartido.</p>
-<h2 class="h4">Movimientos y auditoría</h2>
-<p>Los cambios relevantes registran su fecha y la cuenta responsable. Desactivar una cuenta no elimina su historial. Los movimientos anulados se conservan junto con la operación que los revierte. La consulta de la bitácora está restringida al administrador.</p>
-<h2 class="h4">Corrección de datos y uso académico</h2>
-<p>Solicite al administrador del sistema la corrección de los datos de su cuenta. En demostraciones académicas se recomienda utilizar datos de prueba.</p>
-<p>Antes de un uso fuera del entorno académico, la organización responsable debe definir e informar el contacto para consultas, los plazos de conservación y el procedimiento aplicable a solicitudes sobre datos personales.</p>
+
+<div class="row">
+    <div class="col-12 col-lg-9">
+        <h1>Privacidad</h1>
+        <p class="lead">Conozca qué información utiliza el Sistema de Inventario Tecnológico y para qué se registra.</p>
+        <p>Los datos permiten administrar las cuentas, controlar el inventario y dar seguimiento a las operaciones realizadas. El acceso a las funciones y a la información depende de los permisos de cada cuenta.</p>
+
+        <section class="mt-4" aria-labelledby="datos-registrados">
+            <h2 id="datos-registrados" class="h4">Información que se registra</h2>
+            <ul>
+                <li><strong>Cuentas de usuario:</strong> nombre, nombre de usuario, roles, estado de la cuenta y, cuando se proporciona, correo electrónico y estado de confirmación.</li>
+                <li><strong>Proveedores:</strong> identificación, nombre y datos de contacto registrados para gestionar las compras y devoluciones.</li>
+                <li><strong>Operaciones:</strong> productos, cantidades, fechas, referencias, motivos y cuenta responsable de los movimientos.</li>
+                <li><strong>Auditoría:</strong> acciones registradas sobre los datos del sistema, con su fecha y responsable.</li>
+            </ul>
+        </section>
+
+        <section class="mt-4" aria-labelledby="uso-informacion">
+            <h2 id="uso-informacion" class="h4">Para qué se utiliza la información</h2>
+            <p>La información se utiliza para identificar a quienes acceden, aplicar sus permisos, mantener las existencias y consultar compras, movimientos y reportes. La bitácora permite revisar los cambios registrados y está disponible únicamente para el administrador.</p>
+            <p>Al escribir referencias o motivos de una operación, incluya solo la información necesaria. No escriba contraseñas ni datos personales ajenos a la gestión del inventario.</p>
+        </section>
+
+        <section class="mt-4" aria-labelledby="correo-cuenta">
+            <h2 id="correo-cuenta" class="h4">Correo electrónico y recuperación de acceso</h2>
+            <p>El correo de la cuenta es opcional. Puede iniciar sesión con su nombre de usuario y contraseña aunque no haya registrado o confirmado un correo.</p>
+            <p>Cuando el servicio de envío esté habilitado, el correo se utilizará para confirmar que el buzón le pertenece y para enviar enlaces de restablecimiento de contraseña. Para recuperar el acceso se requiere una cuenta activa, con roles asignados y correo confirmado.</p>
+            <p>Los enlaces tienen una vigencia limitada. Nunca se envía la contraseña actual por correo. El proveedor de correo configurado procesa la dirección de destino y el mensaje para realizar la entrega.</p>
+        </section>
+
+        <section class="mt-4" aria-labelledby="sesion-seguridad">
+            <h2 id="sesion-seguridad" class="h4">Sesión y protección de la cuenta</h2>
+            <p>El sistema utiliza cookies para mantener la sesión, proteger los formularios y mostrar mensajes después de una operación. Si bloquea estas cookies, algunas funciones pueden dejar de funcionar correctamente.</p>
+            <p>Las contraseñas se almacenan de forma protegida y no se muestran en las consultas ni en la bitácora. Mantenga su contraseña y los enlaces de recuperación en privado.</p>
+            <p>Cierre la sesión al terminar y evite guardar sus credenciales en equipos compartidos.</p>
+        </section>
+
+        <section class="mt-4" aria-labelledby="conservacion-historial">
+            <h2 id="conservacion-historial" class="h4">Conservación del historial</h2>
+            <p>Desactivar una cuenta o un proveedor no elimina sus registros anteriores. Esta información se conserva para mantener la relación con las operaciones y sus responsables.</p>
+            <p>Los movimientos anulados permanecen en el historial junto con la operación que los revierte. La aplicación no permite editar ni borrar los registros de la bitácora.</p>
+        </section>
+
+        <section class="mt-4 mb-4" aria-labelledby="consulta-correccion">
+            <h2 id="consulta-correccion" class="h4">Consultas y corrección de datos</h2>
+            <p>Para consultar o corregir los datos de su cuenta, comuníquese con la persona que administra el sistema en su organización. También puede solicitarle información sobre la conservación de los registros y el procedimiento para atender solicitudes relacionadas con sus datos.</p>
+            <p>Si registra un correo incorrecto o pierde acceso a ese buzón, solicite su actualización. El nuevo correo quedará pendiente de confirmar.</p>
+        </section>
+    </div>
+</div>

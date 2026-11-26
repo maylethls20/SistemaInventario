@@ -47,6 +47,6 @@ Estas verificaciones no sustituyen las mediciones completas de RNF-002 a RNF-005
 
 ## Coherencia del escrito
 
-RF-017, RF-020 y RF-021 ya figuraban en el documento original: actualizar su estado y evidencias de implementación, sin renumerarlos ni inventar requisitos nuevos para estas consultas. Mantener RF-023 y RF-024 como ampliación de correo autorizada. Actualizar README, capturas y matriz de trazabilidad. La privacidad publicada explica el uso académico; antes de un uso real se deben definir contacto responsable y conservación de datos.
+RF-017, RF-020 y RF-021 ya figuraban en el documento original: actualizar su estado y evidencias de implementación, sin renumerarlos ni inventar requisitos nuevos para estas consultas. Mantener RF-023 y RF-024 como ampliación de correo autorizada. Actualizar README, capturas y matriz de trazabilidad. La página de Privacidad explica los datos registrados, sus finalidades, el correo, las cookies y la conservación del historial, sin presentar el sistema como una demostración. Las consultas y correcciones se dirigen a la administración del sistema; la organización debe definir su contacto y sus plazos de conservación.
 
 La búsqueda Ajax vuelve a estar incluida. El reporte es una consulta en pantalla: no afirmar exportación PDF/Excel o WCF, que no se implementan en esta ampliación.
