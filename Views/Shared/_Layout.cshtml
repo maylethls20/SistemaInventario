@@ -1,204 +1,58 @@
-@using Microsoft.AspNetCore.Authorization
-@using SistemaInventario.Seguridad
-@inject IAuthorizationService AuthorizationService
-
+@{
+    var conSesion = User.Identity?.IsAuthenticated == true;
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var esLogin = controlador == "Cuenta" && accion == "Login";
+}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
     <title>@ViewData["Title"] - Sistema de Inventario Tecnológico</title>
-
     <script type="importmap"></script>
-
-    <link rel="stylesheet"
-          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet"
-          href="~/css/site.css"
-          asp-append-version="true" />
-    <link rel="stylesheet"
-          href="~/SistemaInventario.styles.css"
-          asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SistemaInventario.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
-    <header>
-        <nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand"
-                   asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
-                    Sistema Inventario Tecnológico
-                </a>
-
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#menuPrincipal"
-                        aria-controls="menuPrincipal"
-                        aria-expanded="false"
-                        aria-label="Mostrar u ocultar el menú">
-                    Menú
-                </button>
-
-                <div id="menuPrincipal"
-                     class="navbar-collapse collapse d-xl-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1 flex-wrap">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Index">
-                                Inicio
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Privacidad
-                            </a>
-                        </li>
-
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarHistorial)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Historial" asp-action="Index">Historial</a></li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarCompras)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Compras" asp-action="Index">Compras</a></li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarReportes)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Reportes" asp-action="Index">Reportes</a></li>
-                        }
-
-                        @if ((await AuthorizationService.AuthorizeAsync(
-                            User,
-                            PermisosSistema.ConsultarExistencias)).Succeeded)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-area=""
-                                   asp-controller="Existencias"
-                                   asp-action="Index">
-                                    Existencias
-                                </a>
-                            </li>
-                        }
-
-                        @{
-                            var puedeEntradas = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.RegistrarEntradas)).Succeeded;
-                            var puedeSalidas = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.RegistrarSalidas)).Succeeded;
-                            var puedeDevoluciones = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.RegistrarDevoluciones)).Succeeded;
-                            var puedeAjustes = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.RegistrarAjustes)).Succeeded;
-                            var puedeAnular = (await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AnularMovimientos)).Succeeded;
-                        }
-                        @if (puedeEntradas || puedeSalidas || puedeDevoluciones || puedeAjustes || puedeAnular)
-                        {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-dark" href="#" id="menuMovimientos" role="button"
-                                   data-bs-toggle="dropdown" aria-expanded="false">
-                                    Movimientos
-                                </a>
-                                <ul class="dropdown-menu" aria-labelledby="menuMovimientos">
-                                    @if (puedeEntradas)
-                                    {
-                                        <li><a class="dropdown-item" asp-area="" asp-controller="Entradas" asp-action="Registrar">Registrar entrada</a></li>
-                                    }
-                                    @if (puedeSalidas)
-                                    {
-                                        <li><a class="dropdown-item" asp-area="" asp-controller="Salidas" asp-action="Registrar">Registrar salida</a></li>
-                                    }
-                                    @if (puedeDevoluciones)
-                                    {
-                                        <li><a class="dropdown-item" asp-area="" asp-controller="Devoluciones" asp-action="Index">Devoluciones a proveedores</a></li>
-                                    }
-                                    @if (puedeAjustes)
-                                    {
-                                        <li><a class="dropdown-item" asp-area="" asp-controller="Ajustes" asp-action="Registrar">Registrar ajuste</a></li>
-                                    }
-                                    @if (puedeAnular)
-                                    {
-                                        <li><a class="dropdown-item" asp-area="" asp-controller="Anulaciones" asp-action="Index">Anular movimientos</a></li>
-                                    }
-                                </ul>
-                            </li>
-                        }
-
-                        @if ((await AuthorizationService.AuthorizeAsync(
-                            User,
-                            PermisosSistema.AdministrarUsuarios)).Succeeded)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-area=""
-                                   asp-controller="Usuarios"
-                                   asp-action="Index">
-                                    Usuarios
-                                </a>
-                            </li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarProductos)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Productos" asp-action="Index">Productos</a></li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AdministrarCategorias)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Categorias" asp-action="Index">Categorías</a></li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AdministrarMarcas)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Marcas" asp-action="Index">Marcas</a></li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AdministrarProveedores)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Proveedores" asp-action="Index">Proveedores</a></li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarAlertas)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Alertas" asp-action="Index">Existencias bajas</a></li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.AdministrarRoles)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Roles" asp-action="Index">Roles y permisos</a></li>
-                        }
-                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarAuditoria)).Succeeded)
-                        {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Auditoria" asp-action="Index">Auditoría</a></li>
-                        }
-                    </ul>
-
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-
-    <div class="container">
-        <main id="contenido" role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Sistema Inventario Tecnológico -
-            <a asp-area=""
-               asp-controller="Home"
-               asp-action="Privacy">
-                Privacidad
+<body class="@(conSesion ? "con-sesion" : "sin-sesion") @(esLogin ? "pagina-login" : "")">
+    <a class="skip-link visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+    <header class="app-header">
+        <div class="app-identity">
+            @if (conSesion)
+            {
+                <button class="btn btn-outline-secondary menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar u ocultar el menú">Menú</button>
+            }
+            <a class="app-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="brand-name">Inventario</span>
+                <span class="brand-detail">Tecnología y accesorios</span>
             </a>
         </div>
-    </footer>
-
+        <partial name="_LoginPartial" />
+    </header>
+    <div class="app-shell">
+        @if (conSesion)
+        {
+            <aside id="menuPrincipal" class="app-sidebar collapse">
+                <partial name="_Navegacion" />
+            </aside>
+            <noscript><style>#menuPrincipal { display: block; } .menu-toggle { display: none; }</style></noscript>
+        }
+        <div class="app-workspace">
+            <main id="contenido" class="app-content" tabindex="-1">
+                @RenderBody()
+            </main>
+            <footer class="app-footer">
+                <span>Sistema de Inventario Tecnológico</span>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            </footer>
+        </div>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

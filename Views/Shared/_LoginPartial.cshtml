@@ -1,38 +1,16 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using SistemaInventario.Models
 @inject SignInManager<ApplicationUser> SignInManager
-
-<ul class="navbar-nav">
+<div class="account-menu">
     @if (SignInManager.IsSignedIn(User))
     {
-        <li class="nav-item">
-            <span class="navbar-text me-3">
-                Hola, @User.Identity?.Name
-            </span>
-        </li>
-
-        <li class="nav-item">
-            <form asp-area=""
-                  asp-controller="Cuenta"
-                  asp-action="Logout"
-                  method="post">
-
-                <button type="submit"
-                        class="nav-link btn btn-link text-dark">
-                    Cerrar sesión
-                </button>
-            </form>
-        </li>
+        <span class="account-name"><span class="account-label">Cuenta</span> @User.Identity?.Name</span>
+        <form asp-area="" asp-controller="Cuenta" asp-action="Logout" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
+        </form>
     }
-    else
+    else if (!(ViewContext.RouteData.Values["controller"]?.ToString() == "Cuenta" && ViewContext.RouteData.Values["action"]?.ToString() == "Login"))
     {
-        <li class="nav-item">
-            <a class="nav-link text-dark"
-               asp-area=""
-               asp-controller="Cuenta"
-               asp-action="Login">
-                Iniciar sesión
-            </a>
-        </li>
+        <a class="btn btn-primary btn-sm" asp-area="" asp-controller="Cuenta" asp-action="Login">Iniciar sesión</a>
     }
-</ul>
+</div>

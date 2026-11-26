@@ -1,4 +1,55 @@
+@using Microsoft.AspNetCore.Authorization
+@using SistemaInventario.Seguridad
+@inject IAuthorizationService Autorizacion
 @{ ViewData["Title"] = "Inicio"; }
-<h1>Sistema de Inventario Tecnológico</h1>
-<p>Consulte las existencias y gestione la información del inventario desde el menú.</p>
-<p>Las opciones disponibles dependen de los permisos de su cuenta.</p>
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="public-intro">
+        <h1>Sistema de Inventario Tecnológico</h1>
+        <p>Consulte las existencias, registre movimientos y mantenga organizada la información de productos y proveedores.</p>
+        <a class="btn btn-primary" asp-controller="Cuenta" asp-action="Login">Iniciar sesión</a>
+    </section>
+}
+else
+{
+    <div class="welcome-header">
+        <h1>Inicio</h1>
+        <p>Acceda a las consultas y operaciones de su cuenta.</p>
+    </div>
+    var accesos = new (string Grupo, string Titulo, string Descripcion, string Controlador, string Accion, string Permiso)[]
+    {
+        ("Inventario", "Existencias", "Revise las cantidades disponibles de cada producto.", "Existencias", "Index", PermisosSistema.ConsultarExistencias),
+        ("Inventario", "Productos", "Busque productos por código, nombre, categoría o marca.", "Productos", "Index", PermisosSistema.ConsultarProductos),
+        ("Inventario", "Existencias bajas", "Identifique los productos que alcanzaron su mínimo.", "Alertas", "Index", PermisosSistema.ConsultarAlertas),
+        ("Operaciones", "Registrar entrada", "Registre una compra o el inventario inicial.", "Entradas", "Registrar", PermisosSistema.RegistrarEntradas),
+        ("Operaciones", "Registrar salida", "Registre las unidades retiradas y su motivo.", "Salidas", "Registrar", PermisosSistema.RegistrarSalidas),
+        ("Operaciones", "Devoluciones", "Consulte las compras para devolver productos al proveedor.", "Devoluciones", "Index", PermisosSistema.RegistrarDevoluciones),
+        ("Consultas", "Historial", "Consulte los movimientos de un producto y su responsable.", "Historial", "Index", PermisosSistema.ConsultarHistorial),
+        ("Consultas", "Compras", "Revise lo recibido y las devoluciones de cada compra.", "Compras", "Index", PermisosSistema.ConsultarCompras),
+        ("Consultas", "Reportes", "Compare aumentos y disminuciones en un período.", "Reportes", "Index", PermisosSistema.ConsultarReportes)
+    };
+    foreach (var grupo in accesos.GroupBy(a => a.Grupo))
+    {
+        var permitidos = new List<(string Titulo, string Descripcion, string Controlador, string Accion)>();
+        foreach (var acceso in grupo)
+        {
+            if ((await Autorizacion.AuthorizeAsync(User, acceso.Permiso)).Succeeded)
+                permitidos.Add((acceso.Titulo, acceso.Descripcion, acceso.Controlador, acceso.Accion));
+        }
+        if (permitidos.Count > 0)
+        {
+            <section class="home-section" aria-label="@grupo.Key">
+                <h2>@grupo.Key</h2>
+                <div class="home-grid">
+                    @foreach (var acceso in permitidos)
+                    {
+                        <a class="home-link" asp-controller="@acceso.Controlador" asp-action="@acceso.Accion">
+                            <strong>@acceso.Titulo</strong>
+                            <span>@acceso.Descripcion</span>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+    }
+}

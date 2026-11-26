@@ -20,7 +20,7 @@ else
 <tbody>
 @foreach (var p in Model.Filas)
 {
-    <tr><td>@p.Codigo</td><td>@p.Nombre</td><td>@p.Categoria</td><td>@p.Marca</td><td>@p.CostoReferencia.ToString("N2")</td><td>@p.PrecioVenta.ToString("N2")</td><td>@p.ExistenciaActual</td><td>@p.ExistenciaMinima</td><td>@(p.Activo ? "Activo" : "Inactivo")</td>
+    <tr><td>@p.Codigo</td><td>@p.Nombre</td><td>@p.Categoria</td><td>@p.Marca</td><td>@p.CostoReferencia.ToString("N2")</td><td>@p.PrecioVenta.ToString("N2")</td><td>@p.ExistenciaActual</td><td>@p.ExistenciaMinima</td><td><span class="status-tag @(p.Activo ? "" : "status-muted")">@(p.Activo ? "Activo" : "Inactivo")</span></td>
     @if (administrar || minimos)
     {
     <td><div class="d-flex gap-2 flex-wrap">

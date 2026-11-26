@@ -84,7 +84,7 @@ else
                                 : "Sin roles")
                         </td>
                         <td>
-                            @(usuario.Activo ? "Activo" : "Inactivo")
+                            <span class="status-tag @(usuario.Activo ? "" : "status-muted")">@(usuario.Activo ? "Activo" : "Inactivo")</span>
                         </td>
                         <td>
                             <div class="d-flex flex-wrap gap-2">
