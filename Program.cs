@@ -123,6 +123,7 @@ builder.Services.AddScoped<ServicioMarcas>();
 builder.Services.AddScoped<ServicioProveedores>();
 builder.Services.AddScoped<ServicioProductos>();
 builder.Services.AddScoped<ServicioAuditoria>();
+builder.Services.AddScoped<ServicioConsultasMovimientos>();
 
 // Movimientos de inventario (RF-010, RF-011, RF-013, RF-018, RF-019).
 builder.Services.AddScoped<NucleoMovimientos>();

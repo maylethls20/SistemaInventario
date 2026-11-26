@@ -1,0 +1,23 @@
+@model SistemaInventario.ViewModels.Consultas.DetalleCompraConsulta
+@{ ViewData["Title"] = "Detalle de compra"; }
+<h1>Detalle de compra</h1>
+@if (ViewData["ErrorConsulta"] is string error)
+{ <p class="alert alert-danger" role="alert">@error</p> }
+else if (Model is not null)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Compra</dt><dd class="col-sm-9">@Model.Compra.Id</dd>
+        <dt class="col-sm-3">Fecha</dt><dd class="col-sm-9">@TextosMovimiento.Fecha(Model.Compra.FechaUtc) (Costa Rica)</dd>
+        <dt class="col-sm-3">Proveedor</dt><dd class="col-sm-9">@Model.Compra.Proveedor</dd>
+        <dt class="col-sm-3">Referencia</dt><dd class="col-sm-9">@Model.Compra.Referencia</dd>
+        <dt class="col-sm-3">Estado</dt><dd class="col-sm-9">@TextosMovimiento.Estado(Model.Compra.Estado)</dd>
+        <dt class="col-sm-3">Responsable</dt><dd class="col-sm-9">@Model.Compra.Responsable</dd>
+    </dl>
+    <div class="table-responsive" role="region" aria-label="Productos de la compra" tabindex="0">
+        <table class="table table-striped"><caption>Se conservan las cantidades recibidas originalmente. Las devoluciones anuladas no se suman como devueltas.</caption>
+            <thead><tr><th scope="col">Código</th><th scope="col">Producto</th><th scope="col">Recibidas</th><th scope="col">Devueltas vigentes</th></tr></thead>
+            <tbody>@foreach (var l in Model.Lineas) { <tr><td>@l.Codigo</td><td>@l.Producto</td><td>@l.Recibidas</td><td>@l.Devueltas</td></tr> }</tbody>
+        </table>
+    </div>
+}
+<a asp-action="Index" class="btn btn-secondary">Volver a compras</a>

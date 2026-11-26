@@ -63,6 +63,19 @@
                             </a>
                         </li>
 
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarHistorial)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Historial" asp-action="Index">Historial</a></li>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarCompras)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Compras" asp-action="Index">Compras</a></li>
+                        }
+                        @if ((await AuthorizationService.AuthorizeAsync(User, PermisosSistema.ConsultarReportes)).Succeeded)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Reportes" asp-action="Index">Reportes</a></li>
+                        }
+
                         @if ((await AuthorizationService.AuthorizeAsync(
                             User,
                             PermisosSistema.ConsultarExistencias)).Succeeded)

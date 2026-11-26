@@ -65,6 +65,7 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
         servicios.AddScoped<ServicioRecuperacionCuenta>();
         servicios.AddScoped<ServicioUsuarios>();
         servicios.AddScoped<ServicioEdicionUsuarios>();
+        servicios.AddScoped<ServicioConsultasMovimientos>();
         servicios.AddSingleton(Interruptor);
         servicios.AddSingleton<InterceptorFallaAuditoria>();
         servicios.AddDbContext<ApplicationDbContext>((sp, o) => o

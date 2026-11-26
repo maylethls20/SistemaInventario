@@ -12,10 +12,10 @@ Fuente: «SISTEMA DE GESTION DE INVENTARIO DE TECNOLOGIA Y ACCESORIOS.docx» com
 | RF-012: existencias | Consulta existente; la usuaria verificó los cambios de saldo. |
 | RF-013: devoluciones | Control por compra, devoluciones vigentes y disponibilidad. Corregida validación en español y campo deshabilitado cuando no hay existencias. |
 | RF-014 a RF-016: búsqueda, mínimos y alertas | Implementación existente en productos y alertas. No confundir costo/precio decimal con cantidades enteras. |
-| RF-017: historial por producto | Pendiente: no hay pantalla completa con selección de producto y rango de fechas. Los movimientos guardados proporcionan los datos, pero eso no satisface el requisito por sí solo. |
+| RF-017: historial por producto | Implementado en la ampliación de consultas: producto obligatorio, fechas opcionales, paginación, productos inactivos y originales anulados con sus reversiones. Casos de filtro y fechas probados en SQL Server. |
 | RF-018 y RF-019: ajustes y anulaciones | Implementados, exclusivos del administrador; controles de stock, reversión y concurrencia probados en SQL. |
-| RF-020: reporte de movimientos | Pendiente: no hay reporte completo por período con filtros y totales por producto. Debe contar original y reversión según su propia fecha. |
-| RF-021: consulta de compras | Parcial: existe selección de compras vigentes para devolver; faltan consulta independiente con fechas/proveedor/referencia, compras anuladas y detalle completo con responsable. No debe contarse como terminado. |
+| RF-020: reporte de movimientos | Implementado en la ampliación de consultas: período obligatorio, producto y tipo opcionales, detalle paginado y totales de todo el filtro. Cuenta original y reversión según su propia fecha; probado con anulaciones dentro y fuera del rango. |
+| RF-021: consulta de compras | Implementado como consulta independiente: fechas, proveedor y referencia; compras vigentes y anuladas, responsable y detalle por producto con cantidades recibidas y devoluciones vigentes. Se conserva la selección separada para registrar devoluciones. |
 | RF-022: auditoría | Servicio, consulta y registro transaccional existentes. Las nuevas acciones de confirmación y recuperación no registran contraseñas, hashes ni tokens. |
 
 WCF no aparece en el documento revisado. Si forma parte de otra rúbrica del curso, debe incorporarse como requisito separado antes de evaluarlo.
@@ -35,7 +35,11 @@ WCF no aparece en el documento revisado. Si forma parte de otra rúbrica del cur
 - Descripciones de errores de Identity en español, conservando los códigos que usa el programa.
 - Mensaje de enlace de datos numéricos general: no exige enteros en costo o precio, que admiten decimales.
 - Devolución sin existencias: el formulario no ofrece devolver una unidad inexistente.
-- 91 pruebas automatizadas aprobadas sobre SQL Server aislado en esta revisión; ninguna conexión a la base de datos de la usuaria y ningún envío real de correo.
+- 111 pruebas automatizadas aprobadas sobre SQL Server aislado en esta revisión; ninguna conexión a la base de datos de la usuaria y ningún envío real de correo.
 - Comprobaciones de navegador sobre validación en español, cantidades enteras, precios decimales y filas dinámicas; comprobación de creación/edición de correo y recuperación deshabilitada.
 
-Los porcentajes previos de avance fueron aproximaciones, no una medición formal de los 22 RF y 6 RNF. Los pendientes anteriores deben mantenerse visibles antes de la entrega académica.
+Los porcentajes previos de avance fueron aproximaciones, no una medición formal de los 22 RF y 6 RNF. La implementación de RF-017, RF-020 y RF-021 cierra los faltantes funcionales identificados en la revisión anterior; falta la aceptación final de la usuaria en su instalación. Las mediciones no funcionales y el envío real de correo siguen pendientes.
+
+## Ampliación de consultas
+
+Se incorporó el archivo productos.js que faltaba, se sustituyó la plantilla de Privacidad por contenido del sistema y se completó el README. Las consultas son de solo lectura, usan las políticas existentes y no requieren migraciones nuevas. Véase [Consultas y cierre funcional](CONSULTAS-Y-CIERRE.md).
