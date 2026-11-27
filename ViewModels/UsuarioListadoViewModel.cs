@@ -10,8 +10,6 @@ namespace SistemaInventario.ViewModels
 
         public string? Correo { get; set; }
 
-        public bool CorreoConfirmado { get; set; }
-
         public bool Activo { get; set; }
 
         public List<string> Roles { get; set; } = new();

@@ -50,16 +50,8 @@
                 Ingresar
             </button>
         </form>
-        @if (Recuperacion.Value.Habilitada)
-        {
-            <div class="auth-links">
-            <p><a asp-controller="Recuperacion" asp-action="Solicitar">Olvidé mi contraseña</a></p>
-            <p><a asp-controller="Recuperacion" asp-action="SolicitarConfirmacion">Confirmar mi correo electrónico</a></p>
-            </div>
-        }
 </section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
-@inject Microsoft.Extensions.Options.IOptions<SistemaInventario.Configuracion.RecuperacionCuentaOptions> Recuperacion

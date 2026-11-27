@@ -1,6 +1,6 @@
 # Sistema de Inventario Tecnológico
 
-Proyecto académico en ASP.NET Core MVC, .NET 10, Entity Framework Core, ASP.NET Identity y SQL Server. Interfaz en español para productos, catálogos, usuarios, permisos, movimientos y consultas de inventario. No incluye facturación, cobros, reembolsos ni notas de crédito.
+Sistema web en ASP.NET Core MVC, .NET 10, Entity Framework Core, ASP.NET Identity y SQL Server. Interfaz en español para productos, catálogos, usuarios, permisos, movimientos y consultas de inventario. No incluye facturación, cobros, reembolsos ni notas de crédito.
 
 ## Requisitos para ejecutarlo
 
@@ -21,7 +21,7 @@ No copiar carpetas de otra entrega dentro del proyecto. Cambiar de rama con el t
 Update-Database
 ```
 
-En una base existente, respaldar y revisar las migraciones antes de aplicarlas. Para `CorreoUnicoUsuarios`, comprobar duplicados como indica [Correo y recuperación](docs/CORREO-Y-RECUPERACION.md).
+En una base existente, respaldar y revisar las migraciones antes de aplicarlas. Para `CorreoUnicoUsuarios`, comprobar duplicados como indica [Correo de usuarios](docs/CORREO-USUARIOS.md).
 
 5. Compilar con Ctrl + Mayús + B y ejecutar con F5. Usar la dirección HTTPS que muestre Visual Studio.
 
@@ -68,11 +68,11 @@ La existencia actual se reconstruye sumando Cantidad × EfectoInventario de todo
 
 Una compra conserva las cantidades recibidas; su total devuelto solo suma devoluciones vigentes. Las devoluciones anuladas se conservan en el historial, pero no reducen el límite disponible para otra devolución.
 
-## Seguridad y recuperación
+## Seguridad
 
-Identity protege las contraseñas mediante hash con sal. Los formularios que modifican datos exigen antifalsificación y las funciones protegidas verifican permisos en servidor. No se debe editar PasswordHash manualmente ni habilitar registros con cuerpos de solicitudes o enlaces de recuperación.
+Identity protege las contraseñas mediante hash con sal. Los formularios que modifican datos exigen antifalsificación y las funciones protegidas verifican permisos en servidor. No se debe editar PasswordHash manualmente ni registrar contraseñas en logs.
 
-El envío de confirmación y recuperación permanece desactivado por defecto. [Correo y recuperación](docs/CORREO-Y-RECUPERACION.md) explica cómo configurarlo después, incluidos SMTP, HTTPS y conservación de claves de Data Protection. No se necesitan credenciales SMTP para usar el inventario.
+El correo es un dato de contacto opcional. No se incluye recuperación de contraseña, confirmación del correo ni envío de mensajes. No se requiere configurar SMTP.
 
 ## Pruebas automatizadas
 
@@ -84,15 +84,16 @@ Obtiene la conexión de `SISTEMAINVENTARIO_PRUEBAS_BD` o de la configuración lo
 dotnet test Pruebas/SistemaInventario.Pruebas/SistemaInventario.Pruebas.csproj
 ```
 
-El emisor de correo de pruebas es simulado y no envía mensajes. Las cuentas con credenciales conocidas se crean exclusivamente en la base desechable.
+Las cuentas con credenciales conocidas se crean exclusivamente en la base desechable.
 
-Cobertura: movimientos, stock, concurrencia, devoluciones, anulaciones, auditoría, hash y sal, correo y recuperación; historial, límites de fechas, totales y filtros de reportes, compras y permisos. Evidencias y pruebas manuales: [Consultas y cierre funcional](docs/CONSULTAS-Y-CIERRE.md).
+Cobertura: movimientos, stock, concurrencia, devoluciones, anulaciones, auditoría, hash y sal, registro y edición de correo; historial, límites de fechas, totales y filtros de reportes, compras y permisos. Evidencias y pruebas manuales: [Consultas y cierre funcional](docs/CONSULTAS-Y-CIERRE.md).
 
 ## Estado y documentación
 
 - [Revisión de requisitos](docs/REVISION-REQUISITOS.md).
+- [Documento de requisitos corregido](docs/REQUISITOS-ACTUALIZADOS.docx).
 - [Reglas de movimientos](docs/MOVIMIENTOS.md).
-- [Correo y recuperación](docs/CORREO-Y-RECUPERACION.md).
+- [Correo de usuarios](docs/CORREO-USUARIOS.md).
 - [Consultas y cierre funcional](docs/CONSULTAS-Y-CIERRE.md).
 
-Las pruebas automatizadas y las comprobaciones de navegador no certifican por sí solas todos los requisitos no funcionales. Quedan las mediciones completas de accesibilidad, rendimiento, Chrome/Edge/Firefox y disponibilidad, además de configurar y probar el proveedor real de correo cuando se decida habilitarlo.
+Las pruebas automatizadas y las comprobaciones de navegador no certifican por sí solas todos los requisitos no funcionales. Quedan las mediciones completas de accesibilidad, rendimiento, Chrome/Edge/Firefox y disponibilidad.

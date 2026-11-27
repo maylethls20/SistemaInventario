@@ -72,12 +72,7 @@ else
                     <tr>
                         <td>@usuario.Nombre</td>
                         <td>@usuario.Usuario</td>
-                        <td>@(usuario.Correo ?? "Sin correo")
-                            @if (!string.IsNullOrEmpty(usuario.Correo))
-                            {
-                                <div class="small">@(usuario.CorreoConfirmado ? "Confirmado" : "Pendiente de confirmar")</div>
-                            }
-                        </td>
+                        <td>@(usuario.Correo ?? "Sin correo")</td>
                         <td>
                             @(usuario.Roles.Count > 0
                                 ? string.Join(", ", usuario.Roles)

@@ -13,9 +13,7 @@ using SistemaInventario.Seguridad;
 using SistemaInventario.Seguridad.Autorizacion;
 using SistemaInventario.Servicios.Infraestructura;
 using SistemaInventario.Servicios.Movimientos;
-using SistemaInventario.Configuracion;
 using SistemaInventario.Servicios;
-using SistemaInventario.Servicios.Correo;
 using Microsoft.AspNetCore.DataProtection;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
@@ -54,15 +52,6 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
         var servicios = new ServiceCollection();
         servicios.AddLogging();
         servicios.AddDataProtection().UseEphemeralDataProtectionProvider();
-        servicios.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(1));
-        servicios.Configure<RecuperacionCuentaOptions>(o =>
-        {
-            o.Habilitada = true;
-            o.UrlPublica = "https://inventario.example.invalid";
-        });
-        servicios.AddSingleton<EmisorCorreoPruebas>();
-        servicios.AddSingleton<IEmisorCorreoCuenta>(sp => sp.GetRequiredService<EmisorCorreoPruebas>());
-        servicios.AddScoped<ServicioRecuperacionCuenta>();
         servicios.AddScoped<ServicioUsuarios>();
         servicios.AddScoped<ServicioEdicionUsuarios>();
         servicios.AddScoped<ServicioConsultasMovimientos>();
@@ -78,8 +67,7 @@ public sealed class BaseDatosPruebas : IAsyncLifetime
             })
             .AddRoles<ApplicationRole>()
             .AddErrorDescriber<ErroresIdentityEspanol>()
-            .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders();
+            .AddEntityFrameworkStores<ApplicationDbContext>();
         servicios.AddAuthorizationCore(options =>
         {
             foreach (var permiso in CatalogoPermisos.Todos)

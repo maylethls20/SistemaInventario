@@ -1,6 +1,6 @@
 # Historial, compras y reporte de movimientos
 
-Esta ampliación implementa RF-017, RF-020 y RF-021, incorpora productos.js, actualiza Privacidad y completa el README. El envío de correo permanece desactivado. No modifica las reglas de registro de movimientos ni añade migraciones.
+Esta ampliación implementa RF-017, RF-020 y RF-021, incorpora productos.js, actualiza Privacidad y completa el README. No modifica las reglas de registro de movimientos ni añade migraciones.
 
 ## Acceso
 
@@ -27,7 +27,7 @@ productos.js carga la acción Buscar mediante Ajax y mantiene filtros y paginaci
 ## Validación realizada
 
 - Compilación sin errores ni advertencias de código.
-- 111 pruebas automatizadas aprobadas contra SQL Server aislado; 20 corresponden a las consultas nuevas.
+- En la revisión inicial se aprobaron 111 pruebas contra SQL Server aislado; 20 correspondían a las consultas nuevas. Ese total incluía recuperación de contraseña, retirada del alcance posteriormente. La validación vigente del correo se documenta en CORREO-USUARIOS.md.
 - Casos SQL: límites exactos de días, producto inactivo, original anulado y reversión, período parcial, filtro por tipo, totales independientes de la página, compras anuladas, proveedor inactivo, devoluciones anuladas, ausencia de resultados, filtros inválidos y políticas.
 - 24 comprobaciones de navegador con Chromium 156.0.8078.79: páginas, filtros, paginación, consulta de detalle, permisos de Consulta por URL, Ajax, fallo y reintento, búsqueda sin JavaScript, Privacidad en español, pantalla móvil y ausencia de errores JavaScript.
 - No se consultó ni modificó la base de datos de la usuaria durante estas pruebas.
@@ -47,6 +47,6 @@ Estas verificaciones no sustituyen las mediciones completas de RNF-002 a RNF-005
 
 ## Coherencia del escrito
 
-RF-017, RF-020 y RF-021 ya figuraban en el documento original: actualizar su estado y evidencias de implementación, sin renumerarlos ni inventar requisitos nuevos para estas consultas. Mantener RF-023 y RF-024 como ampliación de correo autorizada. Actualizar README, capturas y matriz de trazabilidad. La página de Privacidad explica los datos registrados, sus finalidades, el correo, las cookies y la conservación del historial, sin presentar el sistema como una demostración. Las consultas y correcciones se dirigen a la administración del sistema; la organización debe definir su contacto y sus plazos de conservación.
+RF-017, RF-020 y RF-021 ya figuraban en el documento original: actualizar su estado y evidencias de implementación, sin renumerarlos ni inventar requisitos nuevos para estas consultas. RF-003 incluye correo opcional; RF-001 mantiene excluida la recuperación de contraseña. No incorporar RF-023 ni RF-024 de la propuesta anterior. Actualizar README, capturas y matriz de trazabilidad. La página de Privacidad explica los datos registrados, sus finalidades, el correo, las cookies y la conservación del historial, sin presentar el sistema como una demostración. Las consultas y correcciones se dirigen a la administración del sistema; la organización debe definir su contacto y sus plazos de conservación.
 
 La búsqueda Ajax vuelve a estar incluida. El reporte es una consulta en pantalla: no afirmar exportación PDF/Excel o WCF, que no se implementan en esta ampliación.

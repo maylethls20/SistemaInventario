@@ -25,7 +25,6 @@ namespace SistemaInventario.Servicios
                     Usuario = u.UserName ?? string.Empty,
                     Activo = u.Activo,
                     Correo = u.Email,
-                    CorreoConfirmado = u.EmailConfirmed,
 
                     Roles = (
                         from asignacion in context.UserRoles
@@ -136,7 +135,6 @@ namespace SistemaInventario.Servicios
                 Nombre = nombre,
                 UserName = usuario,
                 Email = correo,
-                EmailConfirmed = false,
                 Activo = activo
             };
 

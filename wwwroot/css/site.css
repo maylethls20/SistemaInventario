@@ -52,8 +52,6 @@ h2.h4, .h4 { font-size: 1.15rem; letter-spacing: -.015em; }
 .auth-panel { width: 100%; max-width: 440px; padding: 2.25rem; background: white; border: 1px solid var(--app-border); border-radius: .75rem; }
 .auth-panel h1 { margin-bottom: .5rem; }
 .auth-intro { color: var(--app-muted); font-size: .925rem; margin-bottom: 1.8rem; }
-.auth-links { border-top: 1px solid var(--app-border); margin-top: 1.5rem; padding-top: 1rem; font-size: .875rem; }
-.auth-links p:last-child { margin-bottom: 0; }
 .btn { font-weight: 550; border-radius: .4rem; padding: .55rem .9rem; font-size: .875rem; line-height: 1.4; box-shadow: none; }
 .btn-sm { padding: .38rem .65rem; font-size: .8rem; }
 .btn-primary { --bs-btn-color: #fff; --bs-btn-bg: #2453a0; --bs-btn-border-color: #2453a0; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #193e7c; --bs-btn-hover-border-color: #193e7c; --bs-btn-active-bg: #193e7c; --bs-btn-active-border-color: #193e7c; --bs-btn-disabled-bg: #596577; --bs-btn-disabled-border-color: #596577; }
