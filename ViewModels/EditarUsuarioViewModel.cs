@@ -6,10 +6,10 @@ namespace SistemaInventario.ViewModels
 {
     public class EditarUsuarioViewModel
     {
-        [Required]
+        [Required(ErrorMessage = "Debe identificar al usuario.")]
         public string Id { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "Abra nuevamente el formulario de edición.")]
         public string Version { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Ingrese el nombre.")]

@@ -8,7 +8,7 @@ public class AuditoriaViewModel : IValidatableObject
     [DataType(DataType.Date)] public DateOnly? Hasta { get; set; }
     [StringLength(450, ErrorMessage = "El campo {0} admite hasta {1} caracteres.")] public string? ResponsableId { get; set; }
     [StringLength(100, ErrorMessage = "El campo {0} admite hasta {1} caracteres.")] public string? Accion { get; set; }
-    [Range(1, int.MaxValue)] public int Pagina { get; set; } = 1;
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione una página válida.")] public int Pagina { get; set; } = 1;
     [BindNever] public int Total { get; set; }
     public int Paginas => Math.Max(1, (Total + 49) / 50);
     [BindNever] public List<SelectListItem> Responsables { get; set; } = new();

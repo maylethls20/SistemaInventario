@@ -23,6 +23,11 @@ h2.h4, .h4 { font-size: 1.15rem; letter-spacing: -.015em; }
 .text-muted, .form-text { color: var(--app-muted) !important; }
 .text-danger { color: #b42318 !important; }
 :focus-visible { outline: 3px solid #2453a0; outline-offset: 3px; }
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible, .form-check-input:focus-visible {
+  outline: 3px solid #2453a0;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #fff;
+}
 #contenido:focus { outline: none; }
 .skip-link { position: fixed; z-index: 1100; top: .75rem; left: .75rem; background: white; padding: .7rem 1rem; border: 2px solid var(--app-accent); border-radius: .4rem; }
 .app-header { position: sticky; top: 0; z-index: 1020; min-height: 78px; padding: 1rem 2rem; background: white; border-bottom: 1px solid var(--app-border); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

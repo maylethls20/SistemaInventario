@@ -1,0 +1,16 @@
+{
+  "name": "pruebas-no-funcionales-inventario",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pruebas de accesibilidad, rendimiento y navegadores del inventario",
+  "scripts": {
+    "accesibilidad": "node accesibilidad.cjs",
+    "rendimiento": "node rendimiento.cjs",
+    "navegadores": "node navegadores.cjs",
+    "disponibilidad": "node disponibilidad.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.65.1"
+  }
+}

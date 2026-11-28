@@ -14,8 +14,8 @@ public class ProductoViewModel : RegistroCatalogoViewModel
     [Required(ErrorMessage = "El campo {0} es obligatorio."), StringLength(30, ErrorMessage = "El campo {0} admite hasta {1} caracteres."), Display(Name = "Código")] public string Codigo { get; set; } = "";
     [Required(ErrorMessage = "El campo {0} es obligatorio."), StringLength(100, ErrorMessage = "El campo {0} admite hasta {1} caracteres.")] public string Nombre { get; set; } = "";
     [StringLength(300, ErrorMessage = "El campo {0} admite hasta {1} caracteres."), Display(Name = "Descripción")] public string? Descripcion { get; set; }
-    [Range(1, int.MaxValue), Display(Name = "Categoría")] public int CategoriaId { get; set; }
-    [Range(1, int.MaxValue), Display(Name = "Marca")] public int MarcaId { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione una categoría válida."), Display(Name = "Categoría")] public int CategoriaId { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione una marca válida."), Display(Name = "Marca")] public int MarcaId { get; set; }
     [Required(ErrorMessage = "El campo {0} es obligatorio."), MontoColones, Display(Name = "Costo de referencia (CRC)")] public decimal? CostoReferencia { get; set; }
     [Required(ErrorMessage = "El campo {0} es obligatorio."), MontoColones, Display(Name = "Precio de venta (CRC)")] public decimal? PrecioVenta { get; set; }
     [BindNever] public List<SelectListItem> Categorias { get; set; } = new();
@@ -23,18 +23,18 @@ public class ProductoViewModel : RegistroCatalogoViewModel
 }
 public class MinimoViewModel
 {
-    [Range(1, int.MaxValue)] public int Id { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione un registro válido.")] public int Id { get; set; }
     [Required(ErrorMessage = "El campo {0} es obligatorio.")] public string Version { get; set; } = "";
-    [Required(ErrorMessage = "El campo {0} es obligatorio."), Range(0, int.MaxValue), Display(Name = "Existencia mínima")] public int? ExistenciaMinima { get; set; }
+    [Required(ErrorMessage = "El campo {0} es obligatorio."), Range(0, int.MaxValue, ErrorMessage = "El campo {0} debe ser un número entero igual o mayor que cero."), Display(Name = "Existencia mínima")] public int? ExistenciaMinima { get; set; }
     [BindNever] public string Nombre { get; set; } = "";
 }
 public class FiltroProductosViewModel
 {
     [StringLength(100, ErrorMessage = "El campo {0} admite hasta {1} caracteres.")] public string? Buscar { get; set; }
-    [Range(1, int.MaxValue)] public int? CategoriaId { get; set; }
-    [Range(1, int.MaxValue)] public int? MarcaId { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione un registro válido.")] public int? CategoriaId { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione un registro válido.")] public int? MarcaId { get; set; }
     public bool? Activo { get; set; }
-    [Range(1, int.MaxValue)] public int Pagina { get; set; } = 1;
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione una página válida.")] public int Pagina { get; set; } = 1;
     [BindNever] public List<SelectListItem> Categorias { get; set; } = new();
     [BindNever] public List<SelectListItem> Marcas { get; set; } = new();
     [BindNever] public ResultadoProductos Resultado { get; set; } = new();

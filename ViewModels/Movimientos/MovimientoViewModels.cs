@@ -81,7 +81,7 @@ public class SalidaViewModel : FormularioMovimientoViewModel, IFormularioLineas,
 
 public class LineaDevolucionViewModel
 {
-    [Range(1, int.MaxValue)]
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione un registro válido.")]
     public int ProductoId { get; set; }
 
     [Display(Name = "Cantidad a devolver")]
@@ -175,7 +175,7 @@ public class FiltroAnulacionesViewModel
     [Display(Name = "Tipo")]
     public TipoMovimiento? Tipo { get; set; }
 
-    [Range(1, int.MaxValue)] public int Pagina { get; set; } = 1;
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione una página válida.")] public int Pagina { get; set; } = 1;
     [BindNever] public int Total { get; set; }
     public int Paginas => Math.Max(1, (Total + 24) / 25);
     [BindNever] public List<FilaMovimientoViewModel> Filas { get; set; } = new();
@@ -193,7 +193,7 @@ public class FiltroComprasViewModel
     [StringLength(100, ErrorMessage = "La búsqueda admite hasta {1} caracteres.")]
     public string? Buscar { get; set; }
 
-    [Range(1, int.MaxValue)] public int Pagina { get; set; } = 1;
+    [Range(1, int.MaxValue, ErrorMessage = "Seleccione una página válida.")] public int Pagina { get; set; } = 1;
     [BindNever] public int Total { get; set; }
     public int Paginas => Math.Max(1, (Total + 24) / 25);
     [BindNever] public List<FilaCompraViewModel> Filas { get; set; } = new();

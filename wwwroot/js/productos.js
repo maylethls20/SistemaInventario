@@ -9,7 +9,7 @@
     var pendiente;
     var numeroSolicitud = 0;
 
-    async function buscar(pagina) {
+    async function buscar(pagina, moverFoco) {
         if (pendiente) { pendiente.abort(); }
         pendiente = new AbortController();
         var solicitud = ++numeroSolicitud;
@@ -29,6 +29,9 @@
             var html = await respuesta.text();
             if (solicitud !== numeroSolicitud) { return; }
             resultados.innerHTML = html;
+            // La paginación reemplaza el enlace que tenía el foco. Mantener al usuario
+            // de teclado en los resultados, en lugar de devolverlo al inicio de la página.
+            if (moverFoco) { resultados.focus(); }
             var direccion = new URL(form.action, window.location.href);
             direccion.search = datos.toString();
             window.history.replaceState(null, '', direccion);
@@ -51,6 +54,6 @@
         var enlace = evento.target.closest('a[data-pagina]');
         if (!enlace || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey || evento.button !== 0) { return; }
         evento.preventDefault();
-        buscar(enlace.dataset.pagina);
+        buscar(enlace.dataset.pagina, true);
     });
 })();
