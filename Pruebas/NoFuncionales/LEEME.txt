@@ -86,3 +86,17 @@ La medición no detecta interrupciones que comienzan y terminan entre dos muestr
 No afirmar 98 % hasta completar las tres semanas. El resumen permite ver lo pendiente.
 Probar el cálculo sin iniciar la observación real:
   node --test horario.test.cjs
+
+6. PANEL Y MODO OSCURO
+  node panel-accesibilidad.cjs
+  node modo-oscuro.cjs
+  npm run accesibilidad -- --oscuro
+  npm run accesibilidad -- --oscuro --contraste-alto
+
+Accesibilidad > Modo oscuro cambia la apariencia antes y después de iniciar sesión.
+Se conserva en este navegador; Restablecer vuelve al tema claro. Se puede combinar
+con contraste alto, tamaño de texto y subrayado. La impresión mantiene fondo claro.
+modo-oscuro.cjs comprueba teclado, persistencia, pestañas, almacenamiento bloqueado,
+impresión y pantallas entre 320 y 1440 px. No requiere modificar la base de datos.
+La matriz Revision-requisitos.csv identifica la implementación y las comprobaciones
+pendientes de cada requisito; no sustituye la aceptación completa en los tres navegadores.

@@ -10,6 +10,12 @@ const rutas = ['/', '/Existencias', '/Productos', '/Productos/Crear', '/Usuarios
     const resultados = [];
     try {
         const pagina = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+        const oscuro = process.argv.includes('--oscuro');
+        const contraste = process.argv.includes('--contraste-alto');
+        // Preparar las preferencias antes de cargar cualquier vista.
+        await pagina.addInitScript(({ oscuro, contraste }) => {
+            localStorage.setItem('inventario.accesibilidad', JSON.stringify({ oscuro, contraste }));
+        }, { oscuro, contraste });
         async function evaluar(ruta) {
             const respuesta = await pagina.goto(baseUrl + ruta);
             assert.equal(respuesta.status(), 200, ruta);
@@ -35,9 +41,9 @@ const rutas = ['/', '/Existencias', '/Productos', '/Productos/Crear', '/Usuarios
         await pagina.getByRole('button', { name: 'Mostrar u ocultar el menú' }).focus();
         await pagina.keyboard.press('Enter');
         await pagina.getByRole('navigation', { name: 'Navegación principal' }).waitFor();
-        const informe = { requisito: 'RNF-002', ...equipo(browser), axe: require('axe-core/package.json').version,
+        const informe = { requisito: 'RNF-002', ...equipo(browser), oscuro, contraste, axe: require('axe-core/package.json').version,
             alcance: 'Pantallas indicadas, contraste automático, etiquetas y nombres; salto al contenido y menú móvil con teclado. Falta aceptación con lector de pantalla.', resultados };
-        guardar('accesibilidad', informe);
+        guardar('accesibilidad' + (oscuro ? '-oscuro' : '') + (contraste ? '-contraste' : ''), informe);
         assert.ok(resultados.every(r => r.fallos.length === 0), 'Hay fallos de accesibilidad; consulte el informe.');
     } finally { await browser.close(); }
 })().catch(e => { console.error(e.message); process.exitCode = 1; });

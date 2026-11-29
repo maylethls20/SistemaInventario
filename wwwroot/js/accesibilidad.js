@@ -8,6 +8,7 @@
         return {
             texto: ['normal', 'grande', 'muy-grande'].includes(valor.texto) ? valor.texto : 'normal',
             contraste: valor.contraste === true,
+            oscuro: valor.oscuro === true,
             subrayado: valor.subrayado === true
         };
     }
@@ -16,6 +17,7 @@
         catch (_) { return validar(null); }
     }
     function aplicar(preferencias) {
+        raiz.dataset.tema = preferencias.oscuro ? 'oscuro' : 'claro';
         raiz.dataset.texto = preferencias.texto;
         raiz.dataset.contraste = preferencias.contraste ? 'alto' : 'normal';
         raiz.dataset.subrayado = preferencias.subrayado ? 'si' : 'no';
@@ -44,11 +46,13 @@
         var panel = document.getElementById('panel-accesibilidad');
         var texto = document.getElementById('tamano-texto');
         var contraste = document.getElementById('contraste-alto');
+        var oscuro = document.getElementById('modo-oscuro');
         var subrayado = document.getElementById('subrayar-enlaces');
         var estado = document.getElementById('estado-accesibilidad');
         function reflejar() {
             texto.value = preferencias.texto;
             contraste.checked = preferencias.contraste;
+            oscuro.checked = preferencias.oscuro;
             subrayado.checked = preferencias.subrayado;
         }
         function cerrar(devolverFoco) {
@@ -74,7 +78,7 @@
             texto.focus();
         });
         panel.addEventListener('change', function () {
-            preferencias = validar({ texto: texto.value, contraste: contraste.checked, subrayado: subrayado.checked });
+            preferencias = validar({ texto: texto.value, contraste: contraste.checked, oscuro: oscuro.checked, subrayado: subrayado.checked });
             guardar();
         });
         document.getElementById('restablecer-accesibilidad').addEventListener('click', function () {

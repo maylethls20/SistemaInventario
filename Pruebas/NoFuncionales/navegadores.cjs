@@ -5,6 +5,8 @@ const { abrir, ingresar, guardar, equipo, baseUrl } = require('./comun.cjs');
     const browser = await abrir();
     const casos = [];
     const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const oscuro = process.argv.includes('--oscuro');
+    if (oscuro) await p.addInitScript(() => localStorage.setItem('inventario.accesibilidad', JSON.stringify({ oscuro: true })));
     p.setDefaultTimeout(15000);
     const navegador = process.env.INVENTARIO_NAVEGADOR || 'chromium';
     const referencia = 'RNF-' + navegador + '-' + Date.now();
@@ -117,7 +119,7 @@ const { abrir, ingresar, guardar, equipo, baseUrl } = require('./comun.cjs');
                 assert.equal((await p.goto(baseUrl+ruta)).status(),403,ruta);
         });
     } finally {
-        guardar('navegador-'+navegador,{requisito:'RNF-004',...equipo(browser),casos,
+        guardar('navegador-'+navegador+(oscuro ? '-oscuro' : ''),{requisito:'RNF-004',...equipo(browser),oscuro,casos,
             alcance:'Comprobaciones de navegación, teclado, consulta, permisos y movimientos. No sustituye toda la matriz de aceptación de los 22 RF.'});
         await browser.close();
     }
