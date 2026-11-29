@@ -1,0 +1,29 @@
+<div class="access-control" id="preferencias-accesibilidad" hidden>
+    <button type="button" class="btn btn-outline-secondary" id="abrir-accesibilidad"
+            aria-expanded="false" aria-controls="panel-accesibilidad">Accesibilidad</button>
+    <section class="access-panel" id="panel-accesibilidad" aria-labelledby="titulo-accesibilidad" hidden>
+        <h2 id="titulo-accesibilidad">Accesibilidad</h2>
+        <p class="form-text" id="ayuda-accesibilidad">Estas preferencias se guardan en este navegador.</p>
+        <div class="mb-3">
+            <label for="tamano-texto" class="form-label">Tamaño del texto</label>
+            <select id="tamano-texto" class="form-select">
+                <option value="normal">Normal (100 %)</option>
+                <option value="grande">Grande (125 %)</option>
+                <option value="muy-grande">Muy grande (150 %)</option>
+            </select>
+        </div>
+        <div class="form-check mb-3">
+            <input type="checkbox" id="contraste-alto" class="form-check-input" />
+            <label for="contraste-alto" class="form-check-label">Contraste alto</label>
+        </div>
+        <div class="form-check mb-3">
+            <input type="checkbox" id="subrayar-enlaces" class="form-check-input" />
+            <label for="subrayar-enlaces" class="form-check-label">Subrayar enlaces</label>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-secondary" id="restablecer-accesibilidad">Restablecer</button>
+            <button type="button" class="btn btn-primary" id="cerrar-accesibilidad">Cerrar panel</button>
+        </div>
+        <p class="form-text mb-0 mt-3" id="estado-accesibilidad" role="status" aria-live="polite"></p>
+    </section>
+</div>

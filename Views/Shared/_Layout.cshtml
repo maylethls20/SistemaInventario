@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SistemaInventario.styles.css" asp-append-version="true" />
+    <script src="~/js/accesibilidad.js" asp-append-version="true"></script>
 </head>
 <body class="@(conSesion ? "con-sesion" : "sin-sesion") @(esLogin ? "pagina-login" : "")">
     <a class="skip-link visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
@@ -30,7 +31,10 @@
                 <span class="brand-detail">Tecnología y accesorios</span>
             </a>
         </div>
-        <partial name="_LoginPartial" />
+        <div class="app-tools">
+            <partial name="_Accesibilidad" />
+            <partial name="_LoginPartial" />
+        </div>
     </header>
     <div class="app-shell">
         @if (conSesion)
