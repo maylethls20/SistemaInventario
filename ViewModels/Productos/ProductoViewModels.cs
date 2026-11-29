@@ -18,6 +18,9 @@ public class ProductoViewModel : RegistroCatalogoViewModel
     [Range(1, int.MaxValue, ErrorMessage = "Seleccione una marca válida."), Display(Name = "Marca")] public int MarcaId { get; set; }
     [Required(ErrorMessage = "El campo {0} es obligatorio."), MontoColones, Display(Name = "Costo de referencia (CRC)")] public decimal? CostoReferencia { get; set; }
     [Required(ErrorMessage = "El campo {0} es obligatorio."), MontoColones, Display(Name = "Precio de venta (CRC)")] public decimal? PrecioVenta { get; set; }
+    [Display(Name = "Imagen del producto")] public IFormFile? ArchivoImagen { get; set; }
+    [Display(Name = "Quitar imagen actual")] public bool QuitarImagen { get; set; }
+    [BindNever] public Guid? ImagenVersion { get; set; }
     [BindNever] public List<SelectListItem> Categorias { get; set; } = new();
     [BindNever] public List<SelectListItem> Marcas { get; set; } = new();
 }
@@ -48,6 +51,7 @@ public class ResultadoProductos
 }
 public class FilaProducto
 {
+    public Guid? ImagenVersion { get; set; }
     public int Id { get; set; }
     public string Codigo { get; set; } = "";
     public string Nombre { get; set; } = "";

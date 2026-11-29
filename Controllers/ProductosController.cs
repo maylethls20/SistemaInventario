@@ -35,6 +35,15 @@ public class ProductosController(ServicioProductos servicio, ILogger<ProductosCo
             return StatusCode(500, "No fue posible buscar los productos. Inténtelo nuevamente.");
         }
     }
+    [HttpGet, Authorize(Policy = PermisosSistema.ConsultarProductos)]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> Imagen(int id)
+    {
+        var imagen = await servicio.ObtenerImagenAsync(id);
+        if (imagen is null) return NotFound();
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(imagen.Contenido, imagen.TipoContenido);
+    }
     [HttpGet, Authorize(Policy = PermisosSistema.AdministrarProductos)]
     public async Task<IActionResult> Crear()
     {
@@ -49,6 +58,7 @@ public class ProductosController(ServicioProductos servicio, ILogger<ProductosCo
         await servicio.CargarOpcionesAsync(m); return View("Formulario", m);
     }
     [HttpPost, ValidateAntiForgeryToken, Authorize(Policy = PermisosSistema.AdministrarProductos)]
+    [RequestSizeLimit(3 * 1024 * 1024)]
     public async Task<IActionResult> Guardar(ProductoViewModel m)
     {
         if (ModelState.IsValid && await IntentarAsync(() => servicio.GuardarAsync(m, User), logger))

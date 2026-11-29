@@ -10,12 +10,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
-    <title>@ViewData["Title"] - Sistema de Inventario Tecnológico</title>
+    <link rel="icon" type="image/svg+xml" href="~/lib/bootstrap-icons/pc-display.svg" asp-append-version="true" />
+    <title>@ViewData["Title"] - TecnoSystem RoxMay</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SistemaInventario.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/oscuro.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/identidad.css" asp-append-version="true" />
     <script src="~/js/accesibilidad.js" asp-append-version="true"></script>
 </head>
 <body class="@(conSesion ? "con-sesion" : "sin-sesion") @(esLogin ? "pagina-login" : "")">
@@ -28,13 +30,19 @@
                         aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar u ocultar el menú">Menú</button>
             }
             <a class="app-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                <span class="brand-name">Inventario</span>
-                <span class="brand-detail">Tecnología y accesorios</span>
+                <partial name="_IconoTecnologia" />
+                <span class="brand-copy">
+                    <span class="brand-name">TecnoSystem RoxMay</span>
+                    <span class="brand-detail">Tecnología y accesorios</span>
+                </span>
             </a>
         </div>
         <div class="app-tools">
             <partial name="_Accesibilidad" />
-            <partial name="_LoginPartial" />
+            @if (!conSesion)
+            {
+                <partial name="_LoginPartial" />
+            }
         </div>
     </header>
     <div class="app-shell">
@@ -42,6 +50,9 @@
         {
             <aside id="menuPrincipal" class="app-sidebar collapse">
                 <partial name="_Navegacion" />
+                <div class="sidebar-account">
+                    <partial name="_LoginPartial" />
+                </div>
             </aside>
             <noscript><style>#menuPrincipal { display: block; } .menu-toggle { display: none; }</style></noscript>
         }
@@ -50,7 +61,7 @@
                 @RenderBody()
             </main>
             <footer class="app-footer">
-                <span>Sistema de Inventario Tecnológico</span>
+                <span>© @DateTime.Now.Year TecnoSystem RoxMay. Todos los derechos reservados.</span>
                 <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
             </footer>
         </div>

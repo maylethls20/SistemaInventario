@@ -100,3 +100,18 @@ modo-oscuro.cjs comprueba teclado, persistencia, pestañas, almacenamiento bloqu
 impresión y pantallas entre 320 y 1440 px. No requiere modificar la base de datos.
 La matriz Revision-requisitos.csv identifica la implementación y las comprobaciones
 pendientes de cada requisito; no sustituye la aceptación completa en los tres navegadores.
+
+7. IDENTIDAD Y MENÚ LATERAL
+  node interfaz-marca.cjs
+
+Comprueba ingreso centrado, ausencia de fotos decorativas, secciones desplegables, permisos
+y cierre de sesión en la parte inferior izquierda para los tres perfiles. Incluye
+tema claro/oscuro y anchos de 320, 390 y 1440 px. En Firefox de Playwright puede
+separarse la interacción del análisis axe con --sin-analisis.
+
+8. IMAGEN OPCIONAL POR PRODUCTO
+  node imagenes-productos.cjs
+
+Requiere la migración ImagenesProductos. Las instrucciones para Visual Studio,
+los límites de los archivos y la actualización sugerida del escrito están en
+Imagenes-productos.txt. El Word no se modifica desde estas pruebas.

@@ -1,0 +1,41 @@
+/* Identidad y navegación compartidas por todos los perfiles. */
+.app-brand { flex-direction: row; align-items: center; gap: .7rem; min-width: 0; }
+.brand-copy { display: flex; flex-direction: column; min-width: 0; }
+.brand-name { font-size: 1rem; overflow-wrap: anywhere; }
+.technology-icon { flex-shrink: 0; color: var(--app-accent); }
+.app-tools .account-menu:empty { display: none; }
+.sidebar-group { margin-top: .85rem; }
+summary.sidebar-label { margin: 0; padding: .65rem .75rem; cursor: pointer; font-size: .78rem; letter-spacing: .035em; border-radius: .4rem; }
+summary.sidebar-label:hover { background: var(--app-bg); color: var(--app-text); }
+summary.sidebar-label::marker { color: var(--app-accent); }
+.sidebar-group[open] > summary { color: var(--app-text); }
+.sidebar-group .sidebar-list { padding-bottom: .35rem; }
+.sidebar-account { flex-shrink: 0; margin-top: auto; padding: 1rem .25rem 0; border-top: 1px solid var(--app-border); }
+.sidebar-account .account-menu { display: flex; flex-direction: column; align-items: stretch; gap: .65rem; width: 100%; }
+.sidebar-account .account-name { padding: 0 .5rem; }
+.sidebar-account .account-menu form, .sidebar-account .btn { width: 100%; }
+.sidebar-account .btn { text-align: left; }
+.auth-heading { text-align: center; }
+.auth-heading .technology-icon { width: 36px; height: 36px; margin-bottom: 1rem; }
+@media (min-width: 992px) {
+  .app-sidebar.collapse { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 1rem; }
+  .app-sidebar > nav { flex: 1; min-height: 0; overflow-y: auto; padding: .3rem .25rem .75rem; margin: -.3rem -.25rem 0; }
+}
+@media (max-width: 991.98px) {
+  .app-sidebar.show { display: flex; flex-direction: column; max-height: calc(100dvh - var(--altura-cabecera, 78px)); padding-bottom: 1rem; }
+  .app-sidebar > nav { width: 100%; min-height: 0; overflow-y: auto; padding: .3rem; }
+  .sidebar-account { width: 100%; max-width: 600px; margin: .75rem auto 0; }
+}
+@media (max-width: 575.98px) {
+  .app-identity { width: 100%; }
+  .app-identity .app-brand { flex: 1; }
+  .brand-name { font-size: .95rem; }
+  .app-brand .technology-icon { width: 26px; height: 26px; }
+  .pagina-login .app-content { padding-top: 1.5rem; padding-bottom: 2rem; }
+}
+
+/* Solo se muestra la fotografía cargada para ese producto. */
+.product-thumbnail { width: 64px; height: 64px; object-fit: contain; display: block; border-radius: .35rem; border: 1px solid var(--app-border); background: var(--app-surface); }
+.product-image-preview { width: 180px; height: 180px; max-width: 100%; object-fit: contain; display: block; margin-bottom: .75rem; border: 1px solid var(--app-border); border-radius: .4rem; background: var(--app-surface); }
+.product-no-image { font-size: .75rem; white-space: nowrap; }
+.product-image-field input[type="file"] { max-width: 100%; }

@@ -5,8 +5,11 @@
 }
 
 <section class="auth-panel" aria-labelledby="titulo-login">
-        <h1 id="titulo-login">Iniciar sesión</h1>
-        <p class="auth-intro">Ingrese sus datos para acceder al inventario.</p>
+        <div class="auth-heading">
+            <partial name="_IconoTecnologia" />
+            <h1 id="titulo-login">Iniciar sesión</h1>
+            <p class="auth-intro">Ingrese sus datos para acceder al inventario.</p>
+        </div>
 
         <form asp-controller="Cuenta"
               asp-action="Login"

@@ -13,11 +13,11 @@ public sealed class ServicioProductos(ApplicationDbContext db, VersionRegistro v
 {
     // La existencia actual no pertenece a la edición del producto: solo la cambiarán movimientos.
     private static object Datos(Producto p) => new
-    { p.Codigo, p.Nombre, p.Descripcion, p.CategoriaId, p.MarcaId, p.CostoReferencia, p.PrecioVenta, p.Activo, p.ExistenciaMinima };
+    { p.Codigo, p.Nombre, p.Descripcion, p.CategoriaId, p.MarcaId, p.CostoReferencia, p.PrecioVenta, p.Activo, p.ExistenciaMinima, p.ImagenVersion };
     private string Version(Producto p) => versiones.Crear("Producto", p.ProductoId, Datos(p));
     private FilaProducto Fila(Producto p) => new()
     {
-        Id = p.ProductoId, Codigo = p.Codigo, Nombre = p.Nombre, Categoria = p.Categoria.Nombre,
+        Id = p.ProductoId, ImagenVersion = p.ImagenVersion, Codigo = p.Codigo, Nombre = p.Nombre, Categoria = p.Categoria.Nombre,
         Marca = p.Marca.Nombre, CostoReferencia = p.CostoReferencia, PrecioVenta = p.PrecioVenta,
         ExistenciaActual = p.ExistenciaActual, ExistenciaMinima = p.ExistenciaMinima, Activo = p.Activo, Version = Version(p)
     };
@@ -51,6 +51,7 @@ public sealed class ServicioProductos(ApplicationDbContext db, VersionRegistro v
     {
         // Solo se mantiene una opción inactiva cuando ya pertenece al producto guardado.
         var actual = m.Id > 0 ? await db.Productos.AsNoTracking().SingleOrDefaultAsync(p => p.ProductoId == m.Id) : null;
+        m.ImagenVersion = actual?.ImagenVersion;
         var categoriaActual = actual?.CategoriaId ?? 0;
         var marcaActual = actual?.MarcaId ?? 0;
         m.Categorias = await db.Categorias.AsNoTracking().Where(c => c.Activo || c.CategoriaId == categoriaActual)
@@ -65,7 +66,7 @@ public sealed class ServicioProductos(ApplicationDbContext db, VersionRegistro v
         {
             Id = id, Version = Version(p), Codigo = p.Codigo, Nombre = p.Nombre, Descripcion = p.Descripcion,
             CategoriaId = p.CategoriaId, MarcaId = p.MarcaId, CostoReferencia = p.CostoReferencia,
-            PrecioVenta = p.PrecioVenta, Activo = p.Activo
+            PrecioVenta = p.PrecioVenta, Activo = p.Activo, ImagenVersion = p.ImagenVersion
         };
     }
     public async Task<MinimoViewModel?> ObtenerMinimoAsync(int id)
@@ -78,6 +79,10 @@ public sealed class ServicioProductos(ApplicationDbContext db, VersionRegistro v
         m.Codigo = m.Codigo?.Trim() ?? ""; m.Nombre = m.Nombre?.Trim() ?? "";
         m.Descripcion = OperacionInventario.Opcional(m.Descripcion);
         OperacionInventario.Validar(m);
+        if (m.QuitarImagen && m.ArchivoImagen is not null)
+            throw new ReglaNegocioException("Seleccione una nueva imagen o marque quitar la actual, pero no ambas opciones.");
+        var nuevaImagen = m.ArchivoImagen is null ? ((byte[] Contenido, string Tipo)?)null
+            : await ImagenesProducto.PrepararAsync(m.ArchivoImagen);
         await operacion.EjecutarAsync(actor, PermisosSistema.AdministrarProductos, async () =>
         {
             var nuevo = m.Id == 0;
@@ -95,12 +100,33 @@ public sealed class ServicioProductos(ApplicationDbContext db, VersionRegistro v
             p.Codigo = m.Codigo; p.Nombre = m.Nombre; p.Descripcion = m.Descripcion;
             p.CategoriaId = m.CategoriaId; p.MarcaId = m.MarcaId;
             p.CostoReferencia = m.CostoReferencia!.Value; p.PrecioVenta = m.PrecioVenta!.Value;
+            if (nuevaImagen.HasValue || m.QuitarImagen)
+            {
+                var imagen = nuevo ? null : await db.ImagenesProductos.SingleOrDefaultAsync(i => i.ProductoId == p.ProductoId);
+                if (m.QuitarImagen)
+                {
+                    if (imagen is not null) db.ImagenesProductos.Remove(imagen);
+                    p.ImagenVersion = null;
+                }
+                else
+                {
+                    imagen ??= new ImagenProducto { Producto = p };
+                    imagen.Contenido = nuevaImagen!.Value.Contenido;
+                    imagen.TipoContenido = nuevaImagen.Value.Tipo;
+                    p.Imagen = imagen;
+                    p.ImagenVersion = Guid.NewGuid();
+                }
+            }
             if (nuevo) db.Productos.Add(p); // Existencias actual y mínima comienzan en cero.
             await db.SaveChangesAsync();
             operacion.Auditar(actor, nuevo ? "CreacionProducto" : "ModificacionProducto", "Producto", p.ProductoId,
-                "Se guardaron los datos del producto sin modificar sus existencias.");
+                "Se guardaron los datos del producto sin modificar sus existencias." +
+                (nuevaImagen.HasValue ? " Se actualizó la imagen." : m.QuitarImagen ? " Se quitó la imagen." : ""));
         });
     }
+    public Task<ImagenProducto?> ObtenerImagenAsync(int id) =>
+        db.ImagenesProductos.AsNoTracking().SingleOrDefaultAsync(i => i.ProductoId == id);
+
     public async Task CambiarEstadoAsync(EstadoRegistroViewModel m, ClaimsPrincipal actor)
     {
         OperacionInventario.Validar(m);

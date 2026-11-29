@@ -1,4 +1,4 @@
-﻿namespace SistemaInventario.Models
+namespace SistemaInventario.Models
 {
     public class Producto
     {
@@ -23,6 +23,11 @@
         public int ExistenciaMinima { get; set; }
 
         public bool Activo { get; set; } = true;
+
+        // Cambia al reemplazar la imagen; las consultas no cargan sus bytes.
+        public Guid? ImagenVersion { get; set; }
+
+        public ImagenProducto? Imagen { get; set; }
 
         public Categoria Categoria { get; set; } = null!;
 

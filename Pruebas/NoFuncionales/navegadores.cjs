@@ -110,6 +110,9 @@ const { abrir, ingresar, guardar, equipo, baseUrl } = require('./comun.cjs');
             }
         });
         await caso('Cierre de sesión', async()=>{
+            // En pantallas pequeñas la salida se encuentra dentro del menú lateral.
+            if (!await p.getByRole('button',{name:'Cerrar sesión',exact:true}).isVisible())
+                await p.getByRole('button',{name:'Mostrar u ocultar el menú'}).click();
             await p.getByRole('button',{name:'Cerrar sesión',exact:true}).click();
             await p.waitForURL('**/Cuenta/Login');
         });

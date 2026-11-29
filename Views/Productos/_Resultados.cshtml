@@ -16,11 +16,19 @@ else
 <div class="table-responsive" role="region" aria-label="Resultados de productos" tabindex="0">
 <table class="table table-striped align-middle">
 <caption>Montos en colones (CRC). El precio de venta es informativo.</caption>
-<thead><tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Categoría</th><th scope="col">Marca</th><th scope="col">Costo</th><th scope="col">Precio</th><th scope="col">Existencias</th><th scope="col">Mínimo</th><th scope="col">Estado</th>@if(administrar || minimos){<th scope="col">Acciones</th>}</tr></thead>
+<thead><tr><th scope="col">Imagen</th><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Categoría</th><th scope="col">Marca</th><th scope="col">Costo</th><th scope="col">Precio</th><th scope="col">Existencias</th><th scope="col">Mínimo</th><th scope="col">Estado</th>@if(administrar || minimos){<th scope="col">Acciones</th>}</tr></thead>
 <tbody>
 @foreach (var p in Model.Filas)
 {
-    <tr><td>@p.Codigo</td><td>@p.Nombre</td><td>@p.Categoria</td><td>@p.Marca</td><td>@p.CostoReferencia.ToString("N2")</td><td>@p.PrecioVenta.ToString("N2")</td><td>@p.ExistenciaActual</td><td>@p.ExistenciaMinima</td><td><span class="status-tag @(p.Activo ? "" : "status-muted")">@(p.Activo ? "Activo" : "Inactivo")</span></td>
+    <tr><td>
+        @if (p.ImagenVersion.HasValue)
+        {
+            <a asp-controller="Productos" asp-action="Imagen" asp-route-id="@p.Id" asp-route-v="@p.ImagenVersion" target="_blank" rel="noopener" aria-label="Ver imagen de @p.Nombre (abre otra pestaña)">
+                <img class="product-thumbnail" src="@Url.Action("Imagen", "Productos", new { id = p.Id, v = p.ImagenVersion })" alt="@p.Nombre" width="64" height="64" loading="lazy" decoding="async" />
+            </a>
+        }
+        else { <span class="text-muted product-no-image">Sin imagen</span> }
+    </td><td>@p.Codigo</td><td>@p.Nombre</td><td>@p.Categoria</td><td>@p.Marca</td><td>@p.CostoReferencia.ToString("N2")</td><td>@p.PrecioVenta.ToString("N2")</td><td>@p.ExistenciaActual</td><td>@p.ExistenciaMinima</td><td><span class="status-tag @(p.Activo ? "" : "status-muted")">@(p.Activo ? "Activo" : "Inactivo")</span></td>
     @if (administrar || minimos)
     {
     <td><div class="d-flex gap-2 flex-wrap">

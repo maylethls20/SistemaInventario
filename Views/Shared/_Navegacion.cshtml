@@ -50,8 +50,10 @@
         }
         if (permitidos.Count > 0)
         {
-            <div class="sidebar-group">
-                <p class="sidebar-label">@grupo.Item1</p>
+            var abierto = permitidos.Any(e => string.Equals(controlador, e.Controlador, StringComparison.OrdinalIgnoreCase))
+                || (inicio && grupo.Item1 == "Inventario");
+            <details class="sidebar-group" open="@abierto">
+                <summary class="sidebar-label">@grupo.Item1</summary>
                 <ul class="sidebar-list">
                     @foreach (var enlace in permitidos)
                     {
@@ -60,7 +62,7 @@
                                aria-current="@(actual ? "page" : null)">@enlace.Texto</a></li>
                     }
                 </ul>
-            </div>
+            </details>
         }
     }
 </nav>
