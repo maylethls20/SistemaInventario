@@ -25,15 +25,7 @@ namespace SistemaInventario.Seguridad.Autorizacion
                 return;
             }
 
-            var soloAdministrador = requisito.Codigo switch
-            {
-                PermisosSistema.AdministrarUsuarios => true,
-                PermisosSistema.AdministrarRoles => true,
-                PermisosSistema.RegistrarAjustes => true,
-                PermisosSistema.AnularMovimientos => true,
-                PermisosSistema.ConsultarAuditoria => true,
-                _ => false
-            };
+            var soloAdministrador = PermisosReservados.SoloAdministrador(requisito.Codigo);
 
             var tienePermiso = await (
                 from usuario in db.Users

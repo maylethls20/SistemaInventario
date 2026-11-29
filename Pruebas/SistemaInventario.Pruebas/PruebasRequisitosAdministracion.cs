@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SistemaInventario.Data;
 using SistemaInventario.Models;
+using SistemaInventario.Seguridad;
 using SistemaInventario.Servicios;
 using SistemaInventario.Servicios.Infraestructura;
 using SistemaInventario.ViewModels.Productos;
@@ -14,6 +16,31 @@ namespace SistemaInventario.Pruebas;
 [Collection(ColeccionBaseDatos.Nombre)]
 public sealed class PruebasRequisitosAdministracion(BaseDatosPruebas bd) : PruebasMovimientosBase(bd)
 {
+    [Theory]
+    [InlineData(PermisosSistema.AdministrarUsuarios)]
+    [InlineData(PermisosSistema.AdministrarRoles)]
+    [InlineData(PermisosSistema.RegistrarAjustes)]
+    [InlineData(PermisosSistema.AnularMovimientos)]
+    [InlineData(PermisosSistema.ConsultarAuditoria)]
+    public async Task Permiso_reservado_no_autoriza_a_otro_rol_aunque_se_asigne_en_la_base(string codigo)
+    {
+        await using var scope = Bd.Servicios.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await using var transaccion = await db.Database.BeginTransactionAsync();
+        var rolId = await db.Roles.Where(r => r.Name == RolesSistema.EncargadoInventario)
+            .Select(r => r.Id).SingleAsync();
+        var permisoId = await db.Permisos.Where(p => p.Codigo == codigo)
+            .Select(p => p.PermisoId).SingleAsync();
+
+        // Simula una asignación incorrecta fuera de la pantalla de administración.
+        db.RolesPermisos.Add(new RolPermiso { RolId = rolId, PermisoId = permisoId });
+        await db.SaveChangesAsync();
+        var autorizacion = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
+        Assert.False((await autorizacion.AuthorizeAsync(Bd.Encargado, codigo)).Succeeded);
+        Assert.True((await autorizacion.AuthorizeAsync(Bd.Administrador, codigo)).Succeeded);
+        await transaccion.RollbackAsync();
+    }
+
     private static VersionRegistro Versiones(IServiceProvider sp) =>
         new(sp.GetRequiredService<IDataProtectionProvider>());
 
