@@ -1,6 +1,6 @@
 PRUEBAS DE REQUISITOS NO FUNCIONALES
 
-Estas herramientas no son módulos del sistema y no cambian el documento académico.
+Estas herramientas comprueban la aplicación de master y utilizan datos de prueba.
 Los resultados se guardan en resultados/ y no se suben a GitHub automáticamente.
 
 1. SEGURIDAD E INTEGRIDAD (RNF-001 y RNF-006)
@@ -59,6 +59,9 @@ Instalar las versiones estables de Chrome y Edge en el equipo. Ejecutar por sepa
 Firefox automatizado es la distribución de Playwright; su resultado no sustituye
 la aceptación en Firefox estable instalado por las estudiantes. Registrar las
 versiones exactas de los tres navegadores al iniciar la matriz de aceptación.
+Se confirmó manualmente el funcionamiento en los navegadores utilizados. Para
+completar la evidencia, registrar sus nombres, versiones y casos evaluados;
+no se infiere cobertura total de esa confirmación general.
 El script cubre navegación, teclado, permisos, compra, salida, devolución, ajuste,
 anulación y cierre de sesión. NO equivale al 100 % de los casos de los 22 RF.
 Completar los casos restantes del documento en cada navegador y conservar evidencia.
@@ -69,7 +72,9 @@ INVENTARIO_EJECUTABLE permite indicar una ruta de navegador específica si es ne
 Acordar ANTES de medir la fecha de inicio y el horario de Costa Rica. Crear
 horario.local.json con esos datos (ejemplo de estructura, no horario aprobado):
   {"fechaInicio":"AAAA-MM-DD","dias":[1,2,3,4,5],"desde":"08:00","hasta":"17:00"}
-0 es domingo y 6 es sábado. El período dura 21 días y el horario no cruza medianoche.
+0 es domingo y 6 es sábado. El período del monitor dura 21 días y el horario no cruza medianoche.
+Comprobar que coincide con el requisito final del escrito antes de iniciar.
+Si el período exigido cambia, adaptar y validar el monitor antes de medir.
 
 Usar una cuenta de solo Consulta y la dirección de la instalación que se evaluará.
 Definir INVENTARIO_MONITOR_USUARIO e INVENTARIO_MONITOR_CLAVE solo en el entorno
@@ -113,5 +118,4 @@ separarse la interacción del análisis axe con --sin-analisis.
   node imagenes-productos.cjs
 
 Requiere la migración ImagenesProductos. Las instrucciones para Visual Studio,
-los límites de los archivos y la actualización sugerida del escrito están en
-Imagenes-productos.txt. El Word no se modifica desde estas pruebas.
+los límites de los archivos y el modelo de datos están en Imagenes-productos.txt.

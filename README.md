@@ -15,14 +15,21 @@ Node.js y npm se necesitan solo para las pruebas de navegador, no para ejecutar 
 
 ## Obtener la versión actual
 
-La versión descrita en esta guía está en `feature/interfaz-inventario`. Para una instalación nueva:
+La versión integrada del sistema está en `master`. Para una instalación nueva:
 
 ```powershell
-git clone --branch feature/interfaz-inventario https://github.com/maylethls20/SistemaInventario.git
+git clone --branch master https://github.com/maylethls20/SistemaInventario.git
 cd SistemaInventario
 ```
 
-Si ya se trabaja en `revision-usuarios` y esta sigue a `origin/feature/interfaz-inventario`, detener la aplicación, guardar los cambios locales y usar **Git > Pull** en Visual Studio. No hace falta clonar de nuevo ni copiar carpetas de otra entrega. Antes de actualizar otra rama, comprobar cuál es su rama remota.
+Para actualizar una copia existente, detener la aplicación y guardar los cambios locales antes de cambiar de rama. Desde la terminal del repositorio:
+
+```powershell
+git switch master
+git pull --ff-only origin master
+```
+
+Si Git informa cambios locales o ramas divergentes, resolverlos antes de continuar, sin descartar el trabajo. En Visual Studio también se puede seleccionar la rama local **master** y usar **Git > Pull**. Aceptar la recarga de archivos si se solicita.
 
 ## Configuración local
 
@@ -35,7 +42,17 @@ Si ya se trabaja en `revision-usuarios` y esta sigue a `origin/feature/interfaz-
 Update-Database
 ```
 
-En una base existente, respaldar y revisar las migraciones antes de aplicarlas. Para `CorreoUnicoUsuarios`, comprobar duplicados como indica [Correo de usuarios](docs/CORREO-USUARIOS.md).
+En una base existente, respaldar y revisar las migraciones antes de aplicarlas. Antes de aplicar `CorreoUnicoUsuarios` en una instalación antigua, ejecutar esta consulta en la base del sistema:
+
+```sql
+SELECT NormalizedEmail, COUNT(*) AS Cantidad
+FROM dbo.AspNetUsers
+WHERE NormalizedEmail IS NOT NULL
+GROUP BY NormalizedEmail
+HAVING COUNT(*) > 1;
+```
+
+Si devuelve filas, corregir los correos duplicados antes de aplicar la migración.
 
 La migración `20261129010503_ImagenesProductos` agrega el almacenamiento de imágenes y su control de cambios. Los productos existentes quedan sin imagen. `Update-Database` aplica las migraciones pendientes; iniciar la aplicación no las aplica automáticamente.
 
@@ -106,7 +123,11 @@ Una compra conserva las cantidades recibidas; su total devuelto solo suma devolu
 
 ASP.NET Core Identity protege las contraseñas mediante hash con una sal aleatoria por contraseña. Los formularios que modifican datos exigen antifalsificación y las funciones protegidas verifican permisos en servidor. No se debe editar PasswordHash manualmente ni registrar contraseñas en registros de errores.
 
-El correo es un dato de contacto opcional. No se incluye recuperación de contraseña, confirmación del correo ni envío de mensajes. No se requiere configurar SMTP.
+El correo es un dato de contacto opcional, con formato válido y hasta 256 caracteres. El administrador puede agregarlo, modificarlo o quitarlo. Se eliminan los espacios de los extremos y se rechazan duplicados aunque cambien las mayúsculas; varias cuentas pueden quedar sin correo. El acceso continúa con nombre de usuario y contraseña.
+
+No se incluye recuperación de contraseña, confirmación del correo ni envío de mensajes. No se requiere configurar SMTP. Las columnas estándar de Identity, como `EmailConfirmed`, permanecen en la base, pero no condicionan el ingreso.
+
+Para comprobarlo: crear cuentas con y sin correo; rechazar un correo inválido o repetido; editar o quitar el correo y verificar que la contraseña se conserva. El acceso no debe ofrecer recuperación ni mostrar correos pendientes de confirmar.
 
 ## Pruebas automatizadas
 
@@ -124,14 +145,15 @@ Cobertura: movimientos, existencias, concurrencia, devoluciones, anulaciones, au
 
 Las instrucciones para preparar datos ficticios y ejecutar las pruebas de navegador, accesibilidad, rendimiento y disponibilidad están en [Pruebas/NoFuncionales/LEEME.txt](Pruebas/NoFuncionales/LEEME.txt). Usar una ejecución de la aplicación conectada a la base de pruebas y no ejecutar varias suites que modifiquen esa base al mismo tiempo.
 
-## Estado y documentación
+## Documentación y estado de las pruebas
 
-- [Matriz de requisitos y verificaciones pendientes](Pruebas/NoFuncionales/Revision-requisitos.csv).
-- [Revisión general de requisitos](docs/REVISION-REQUISITOS.md).
-- [Reglas de movimientos](docs/MOVIMIENTOS.md).
-- [Correo de usuarios](docs/CORREO-USUARIOS.md).
-- [Consultas y cierre funcional](docs/CONSULTAS-Y-CIERRE.md).
+- [Reglas de movimientos](docs/MOVIMIENTOS.md): datos, validaciones y transacciones.
+- [Guía de consultas](docs/CONSULTAS-Y-CIERRE.md): historial, compras, reportes y comprobaciones manuales.
+- [Matriz de requisitos](Pruebas/NoFuncionales/Revision-requisitos.csv): los 22 RF y 6 RNF, su implementación, evidencia y pendientes.
+- [Instrucciones de pruebas](Pruebas/NoFuncionales/LEEME.txt): preparación de la base aislada y ejecución de los scripts.
 
-Los documentos de revisión conservan resultados de distintas etapas; sus cantidades de pruebas corresponden a la versión que describen. El escrito académico se mantiene por separado y debe actualizarse con los cambios aceptados.
+La matriz es el único registro de seguimiento de requisitos en el repositorio. Se puede abrir en Excel como CSV UTF-8, con punto y coma como separador. Sus criterios deben coincidir con la versión final del escrito, que se mantiene por separado.
 
-Las comprobaciones automáticas no certifican todos los requisitos no funcionales. Queda completar la aceptación de los casos funcionales en Chrome, Edge y Firefox estables, la revisión con lector de pantalla y la medición de rendimiento en el equipo de entrega. La disponibilidad mínima del 98 % requiere observar los 21 días del horario acordado; no puede afirmarse a partir de una prueba corta.
+Se confirmó manualmente el funcionamiento de la instalación actualizada y de los navegadores utilizados. Para cerrar la evidencia de compatibilidad, registrar nombres, versiones, casos evaluados y resultados; esa confirmación general no identifica por sí sola todos los casos de aceptación.
+
+Siguen pendientes la revisión con lector de pantalla y la medición de rendimiento en el equipo de entrega. La matriz y el monitor actuales usan una disponibilidad mínima del 98 % durante tres semanas (21 días), dentro del horario acordado. Verificar que este período coincida con el escrito final antes de iniciar la medición. Las pruebas cortas no acreditan esa disponibilidad.

@@ -1,52 +1,54 @@
 # Historial, compras y reporte de movimientos
 
-Esta ampliación implementa RF-017, RF-020 y RF-021, incorpora productos.js, actualiza Privacidad y completa el README. No modifica las reglas de registro de movimientos ni añade migraciones.
+Guía de las consultas RF-017, RF-020 y RF-021 de la versión integrada en `master`. Para instalar o actualizar la aplicación y sus migraciones, seguir el [README](../README.md).
 
 ## Acceso
 
-- Historial y Reportes: políticas ConsultarHistorial y ConsultarReportes, inicialmente asignadas a Administrador, Encargado y Consulta.
-- Compras y su detalle: política ConsultarCompras, inicialmente asignada a Administrador y Encargado.
-- Se usan las asignaciones existentes en cada instalación. La autorización también se verifica al acceder directamente a la URL.
+| Consulta | Permiso | Roles iniciales |
+|---|---|---|
+| Historial | ConsultarHistorial | Administrador, Encargado de inventario y Consulta |
+| Reportes | ConsultarReportes | Administrador, Encargado de inventario y Consulta |
+| Compras y detalle | ConsultarCompras | Administrador y Encargado de inventario |
 
-## Consultas
+La aplicación verifica las asignaciones actuales de permisos, incluso al entrar por la dirección de la página.
 
-Historial exige un producto y permite fechas opcionales. Incluye productos inactivos, originales anulados y reversiones. Se ordena por fecha descendente y movimiento como desempate; cada fila muestra tipo, cantidad, efecto, motivo o referencia, estado y responsable.
+## Historial
 
-Compras acepta proveedor, referencia parcial y fechas opcionales. Incluye compras anuladas y proveedores inactivos. El detalle mantiene la cantidad recibida y suma por producto únicamente las devoluciones vigentes de esa compra. Los registros de inventario inicial no son compras.
+Exige un producto y permite fechas opcionales. Incluye productos activos e inactivos y conserva los movimientos anulados junto con sus reversiones. Muestra tipo, cantidad, efecto, motivo o referencia, estado y responsable. Ordena primero los registros más recientes, con el identificador del movimiento como desempate.
 
-Reportes exige ambas fechas y permite filtrar por producto y tipo. Sus totales se calculan sobre todos los detalles filtrados, no solo la página visible. Se usan sumas de 64 bits. La diferencia del período no se presenta como existencia actual. Una salida de 3 y su reversión dentro del rango aportan disminución de 3 y aumento de 3; si la reversión es posterior al rango, no se incluye.
+## Compras
 
-Las fechas se almacenan en UTC y se filtran como días de Costa Rica (UTC-6), desde las 00:00 del primer día hasta antes de las 00:00 del día posterior al último. Se rechazan rangos invertidos, fechas del año 9999 e identificadores o tipos inválidos.
+Permite filtrar por proveedor, referencia parcial y fechas. Incluye compras anuladas y proveedores inactivos. El detalle conserva las cantidades recibidas y suma únicamente las devoluciones vigentes de cada compra. Una devolución anulada permanece en el historial, pero no se cuenta como devolución vigente. Los registros de inventario inicial no se consideran compras.
 
-El detalle se pagina en bloques de 25 registros. Las consultas de varias sentencias usan una transacción de lectura Serializable breve para que conteos, filas y totales correspondan al mismo conjunto. Puede esperar a escrituras concurrentes; si falla la consulta, se informa el error y no se presentan resultados parciales como completos. No requiere habilitar Snapshot en SQL Server.
+## Reporte de movimientos
+
+Exige ambas fechas y permite filtrar por producto y tipo. Los totales de aumentos, disminuciones y diferencia consideran todos los detalles que cumplen el filtro, no solo la página visible. La diferencia del período no equivale necesariamente a la existencia actual.
+
+Una salida de 3 y su anulación dentro del período aportan una disminución de 3 y un aumento de 3. Si la anulación ocurrió después del período, no se incluye en ese resultado. El reporte se consulta en pantalla; no incluye exportación a Excel o PDF.
+
+## Fechas y consistencia
+
+Las fechas se guardan en UTC. Los filtros abarcan días completos de Costa Rica (UTC-6): desde las 00:00 del primer día hasta antes de las 00:00 del día posterior al último. Se rechazan rangos invertidos, fechas del año 9999 e identificadores o tipos inválidos.
+
+Los resultados se paginan en bloques de 25 registros. Los totales usan enteros de 64 bits. Las consultas de varias sentencias utilizan una transacción de lectura `Serializable` breve para que conteos, filas y totales correspondan al mismo conjunto. Si la consulta falla, se informa el error sin presentar resultados parciales como completos.
 
 ## Búsqueda de productos
 
-productos.js carga la acción Buscar mediante Ajax y mantiene filtros y paginación. Cancela solicitudes anteriores para evitar resultados fuera de orden. Ante un fallo muestra un error y permite reintentar; no conserva resultados viejos como si fueran actuales. Si vence la sesión, redirige al inicio de sesión. Sin JavaScript, el formulario GET y los enlaces siguen funcionando.
+`wwwroot/js/productos.js` permite buscar y paginar mediante AJAX. Conserva los filtros, cancela solicitudes anteriores y muestra un mensaje con opción de reintento ante fallos. Si vence la sesión, dirige al inicio de sesión. Sin JavaScript, el formulario GET y los enlaces de paginación siguen funcionando.
 
-## Validación realizada
+## Comprobaciones manuales
 
-- Compilación sin errores ni advertencias de código.
-- En la revisión inicial se aprobaron 111 pruebas contra SQL Server aislado; 20 correspondían a las consultas nuevas. Ese total incluía recuperación de contraseña, retirada del alcance posteriormente. La validación vigente del correo se documenta en CORREO-USUARIOS.md.
-- Casos SQL: límites exactos de días, producto inactivo, original anulado y reversión, período parcial, filtro por tipo, totales independientes de la página, compras anuladas, proveedor inactivo, devoluciones anuladas, ausencia de resultados, filtros inválidos y políticas.
-- 24 comprobaciones de navegador con Chromium 156.0.8078.79: páginas, filtros, paginación, consulta de detalle, permisos de Consulta por URL, Ajax, fallo y reintento, búsqueda sin JavaScript, Privacidad en español, pantalla móvil y ausencia de errores JavaScript.
-- No se consultó ni modificó la base de datos de la usuaria durante estas pruebas.
+Usar una base de pruebas para crear o anular movimientos de ejemplo.
 
-Estas verificaciones no sustituyen las mediciones completas de RNF-002 a RNF-005 ni la aceptación en la instalación de la usuaria.
+1. En Historial, seleccionar un producto y comprobar sus movimientos, responsable y fechas. Repetir con un producto inactivo.
+2. En Compras, combinar proveedor, referencia y fechas. Revisar una compra con devolución y otra anulada.
+3. En Reportes, consultar una salida y su anulación dentro del período; verificar los totales. Repetir excluyendo la fecha de la anulación.
+4. Comprobar fechas invertidas, filtros sin resultados y totales que abarquen varias páginas.
+5. Con una cuenta que tenga solo el rol Consulta, comprobar el acceso a Historial y Reportes y el rechazo de Compras, también por URL.
+6. En Productos, combinar filtros, paginar y limpiar la búsqueda. Comprobar también el funcionamiento sin JavaScript.
 
-## Instalación y prueba local
+## Pruebas y evidencias
 
-1. Guardar el trabajo local y obtener feature/consultas-inventario desde GitHub.
-2. Esta rama incluye las ampliaciones de movimientos y correo. Si ya se aplicó CorreoUnicoUsuarios, este cambio no requiere otra migración. En una instalación anterior, seguir primero las instrucciones de las migraciones pendientes del README.
-3. Compilar y ejecutar la aplicación.
-4. Como administrador, abrir Historial, seleccionar un producto con movimientos y consultar.
-5. Abrir Compras, filtrar por proveedor y referencia, y revisar un detalle. Verificar una compra con devolución y otra anulada.
-6. Abrir Reportes con fechas que incluyan una salida y su anulación; comprobar aumentos, disminuciones y diferencia. Repetir excluyendo la fecha de anulación.
-7. Como usuario con solo el rol Consulta, comprobar acceso a Historial y Reportes y rechazo de /Compras y /Compras/Detalle/1.
-8. En Productos, buscar, cambiar de página y limpiar filtros; comprobar también el formulario sin JavaScript.
+`PruebasConsultasMovimientos.cs` comprueba límites de fechas, productos inactivos, originales y reversiones, totales, filtros y compras con devoluciones. Las pruebas de navegador y su preparación están en [LEEME.txt](../Pruebas/NoFuncionales/LEEME.txt).
 
-## Coherencia del escrito
-
-RF-017, RF-020 y RF-021 ya figuraban en el documento original: actualizar su estado y evidencias de implementación, sin renumerarlos ni inventar requisitos nuevos para estas consultas. RF-003 incluye correo opcional; RF-001 mantiene excluida la recuperación de contraseña. No incorporar RF-023 ni RF-024 de la propuesta anterior. Actualizar README, capturas y matriz de trazabilidad. La página de Privacidad explica los datos registrados, sus finalidades, el correo, las cookies y la conservación del historial, sin presentar el sistema como una demostración. Las consultas y correcciones se dirigen a la administración del sistema; la organización debe definir su contacto y sus plazos de conservación.
-
-La búsqueda Ajax vuelve a estar incluida. El reporte es una consulta en pantalla: no afirmar exportación PDF/Excel o WCF, que no se implementan en esta ampliación.
+Registrar navegador, versión, caso y resultado de las comprobaciones manuales en las evidencias de entrega. El seguimiento se mantiene en la [matriz de requisitos](../Pruebas/NoFuncionales/Revision-requisitos.csv).

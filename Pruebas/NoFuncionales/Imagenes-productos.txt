@@ -1,8 +1,8 @@
 IMÁGENES POR PRODUCTO
 
 Actualizar en Visual Studio
-1. Detener la aplicación y hacer Git > Pull en revision-usuarios
-   (rama que sigue a origin/feature/interfaz-inventario).
+1. Detener la aplicación, guardar los cambios locales y seleccionar master.
+   Actualizar con Git > Pull. La instalación completa se explica en README.md.
 2. Compilar para restaurar los paquetes y comprobar el proyecto.
 3. Abrir Herramientas > Administrador de paquetes NuGet > Consola del
    Administrador de paquetes. Seleccionar SistemaInventario como proyecto.
@@ -30,14 +30,11 @@ confirman juntos. Cambiar una foto no modifica existencias.
 Los archivos se decodifican y se vuelven a guardar como imagen con StbImageNext
 1.2.1 (MIT/Unlicense). No se utilizan rutas o nombres enviados por el navegador.
 
-Actualización sugerida para el escrito (la usuaria modifica el Word)
-RF-006: agregar imagen opcional del producto; formatos JPG/PNG y máximo 2 MB.
-Criterios: cargar, consultar, reemplazar y quitar una imagen; rechazar archivos
-inválidos sin perder la imagen anterior ni modificar las existencias.
-Modelo de datos: Producto.ImagenVersion (Guid opcional) permite detectar cambios
-concurrentes. ImagenProducto contiene ProductoId (PK y FK), Contenido (byte[])
-y TipoContenido (string). Cada producto puede tener cero o una imagen.
-No se agrega un módulo ni recuperación de contraseña.
+Modelo de datos
+Producto.ImagenVersion (Guid opcional) permite detectar cambios concurrentes.
+ImagenProducto contiene ProductoId (PK y FK), Contenido (byte[]) y
+TipoContenido (string). Cada producto puede tener cero o una imagen.
+La imagen opcional forma parte de RF-006, sin agregar un módulo independiente.
 
 Pruebas
 - PruebasImagenesProductos.cs: opcionalidad, reemplazo, conservación, eliminación,

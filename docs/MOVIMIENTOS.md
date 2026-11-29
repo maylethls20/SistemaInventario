@@ -2,9 +2,9 @@
 
 Módulo de entradas (RF-010), salidas (RF-011), devoluciones a proveedores (RF-013), ajustes (RF-018) y anulaciones (RF-019).
 
-## Contrato de datos para historial, reportes y WCF
+## Datos utilizados por el historial y los reportes
 
-Se conserva el contrato acordado. La variación de existencias de cada detalle es `Cantidad × EfectoInventario`.
+La variación de existencias de cada detalle es `Cantidad × EfectoInventario`.
 
 | Campo | Uso |
 |---|---|
@@ -30,15 +30,11 @@ Se conserva el contrato acordado. La variación de existencias de cada detalle e
 
 El sentido de un ajuste (aumento o disminución) se obtiene del `EfectoInventario` de su único detalle.
 
-### Cambio al esquema (nuevo)
+### Protección contra registros duplicados
 
 Se agregó **`Movimiento.ClaveOperacion`** (`uniqueidentifier`, nulo) con índice único filtrado `IX_Movimientos_ClaveOperacion`. Guarda el identificador del formulario que originó el movimiento y evita que un doble clic o un reenvío aplique la misma operación dos veces. Los movimientos anteriores quedan con el valor nulo. El historial y los reportes pueden ignorar este campo.
 
-La migración se genera con:
-
-```
-dotnet ef migrations add AgregarClaveOperacionMovimiento
-```
+La migración `AgregarClaveOperacionMovimiento` ya está incluida en el repositorio. Para instalar o actualizar, aplicar las migraciones pendientes con `Update-Database` en la Consola del Administrador de paquetes. No volver a generar esa migración. Consultar la configuración y el respaldo previo en el [README](../README.md).
 
 ### Reglas para reconstruir saldos
 
@@ -69,8 +65,8 @@ dotnet ef migrations add AgregarClaveOperacionMovimiento
   - En compras, lectura del proveedor con `HOLDLOCK` antes de bloquear los productos. El bloqueo se conserva hasta el commit o rollback y evita que se desactive entre la validación y el guardado.
   - `UPDLOCK, HOLDLOCK, ROWLOCK` sobre los productos, en orden ascendente, antes de validar existencias.
   - Bloqueo de la compra (devoluciones y anulación de devoluciones) y del movimiento a anular. Orden: compra → movimiento → productos.
-- Respaldos en la base de datos: `CK_Productos_ExistenciaActual` (≥ 0), índice único en `MovimientoAnuladoId` (no se puede anular dos veces) e índice único en `ClaveOperacion`.
-- `OperacionInventario.EjecutarAsync` recibió un parámetro opcional de nivel de aislamiento. Los demás módulos siguen usando `Serializable` sin cambios.
+- Restricciones en la base de datos: `CK_Productos_ExistenciaActual` (≥ 0), índice único en `MovimientoAnuladoId` (no se puede anular dos veces) e índice único en `ClaveOperacion`.
+- `OperacionInventario.EjecutarAsync` acepta un nivel de aislamiento opcional; su valor predeterminado es `Serializable`.
 
 ## Auditoría
 
@@ -87,3 +83,5 @@ dotnet test Pruebas/SistemaInventario.Pruebas/SistemaInventario.Pruebas.csproj
 Para usar otra instancia, defina la variable de entorno `SISTEMAINVENTARIO_PRUEBAS_BD` con una cadena de conexión cuyo nombre de base (`Initial Catalog` o `Database`) sea exactamente `SistemaInventarioPruebas`, sin distinguir mayúsculas. Cualquier otro catálogo se rechaza antes de abrir conexiones o eliminar datos; que otra parte de la cadena contenga "Pruebas" no basta.
 
 Se incluyen pruebas de regresión para las cadenas con un catálogo no autorizado y para la desactivación concurrente del proveedor. Esta última pausa una compra después de validar el proveedor, comprueba que SQL Server rechace una desactivación con `LOCK_TIMEOUT 0` y verifica que sí pueda desactivarse después de confirmar la compra.
+
+El seguimiento de los casos de aceptación está en la [matriz de requisitos](../Pruebas/NoFuncionales/Revision-requisitos.csv).
