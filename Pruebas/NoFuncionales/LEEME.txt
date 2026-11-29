@@ -1,0 +1,117 @@
+PRUEBAS DE REQUISITOS NO FUNCIONALES
+
+Estas herramientas no son módulos del sistema y no cambian el documento académico.
+Los resultados se guardan en resultados/ y no se suben a GitHub automáticamente.
+
+1. SEGURIDAD E INTEGRIDAD (RNF-001 y RNF-006)
+Desde la carpeta del proyecto:
+  dotnet test Pruebas/SistemaInventario.Pruebas/SistemaInventario.Pruebas.csproj
+La suite usa exclusivamente SistemaInventarioPruebas. Valida su nombre antes de
+eliminarla y recrearla. No debe contener información que se necesite conservar.
+Prueba hash y sal, relaciones, fallos de auditoría, transacciones y concurrencia.
+
+2. DATOS PARA LAS PRUEBAS DE NAVEGADOR
+Detener la aplicación de pruebas y ejecutar:
+  dotnet run --project Pruebas/DatosRnf -- --recrear-base-pruebas
+Esto reemplaza SistemaInventarioPruebas, aplica las migraciones y crea exactamente
+1.000 productos. Usa las cuentas públicas de prueba, nunca cuentas de producción.
+La conexión se toma de la configuración local, cambiando únicamente el catálogo.
+También puede definirse SISTEMAINVENTARIO_PRUEBAS_BD con una conexión a ese catálogo.
+
+Ejecutar la aplicación apuntando a SistemaInventarioPruebas, no a SistemaInventarioDB.
+En otra terminal PowerShell, dentro de la carpeta del proyecto, por ejemplo:
+  $env:ConnectionStrings__DefaultConnection="Server=.\SQLEXPRESS01;Database=SistemaInventarioPruebas;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=False"
+  $env:AdministradorInicial__Habilitado="false"
+  dotnet run --no-launch-profile --urls http://localhost:5092
+Cambiar la instancia SQLEXPRESS01 si la instalación utiliza otra.
+
+3. ACCESIBILIDAD Y RENDIMIENTO (RNF-002 y RNF-003)
+Requiere Node.js con npm, solamente para ejecutar las pruebas.
+En una tercera terminal:
+  cd Pruebas/NoFuncionales
+  npm ci
+  npx playwright install chromium firefox
+  $env:INVENTARIO_URL="http://localhost:5092"
+  $env:INVENTARIO_RED="Aplicación y navegador en el mismo equipo, conexión local"
+  npm run accesibilidad
+  npm run rendimiento
+
+Rendimiento registra 100 tiempos, con cinco cuentas distintas. Incluye solicitud,
+resultado en el DOM y presentación. Las sesiones y consultas se precalientan.
+No ejecutar otras pruebas de carga al mismo tiempo. El informe incluye equipo,
+versión del navegador y condiciones declaradas. Un solo tiempo superior a 2 s falla.
+
+Accesibilidad analiza contraste, etiquetas y nombres con axe-core y comprueba
+el salto al contenido y menú móvil con teclado. Revisar también los elementos
+marcados para inspección manual. Completar con lector de pantalla (por ejemplo,
+NVDA en Windows), navegación por Tab/Mayús+Tab, Enter, flechas y zoom al 200 %.
+La revisión automática NO certifica por sí sola toda WCAG 2.2.
+
+4. NAVEGADORES (RNF-004)
+Instalar las versiones estables de Chrome y Edge en el equipo. Ejecutar por separado:
+  $env:INVENTARIO_NAVEGADOR="chrome"
+  npm run navegadores
+  $env:INVENTARIO_NAVEGADOR="msedge"
+  npm run navegadores
+  $env:INVENTARIO_NAVEGADOR="firefox"
+  npm run navegadores
+
+Firefox automatizado es la distribución de Playwright; su resultado no sustituye
+la aceptación en Firefox estable instalado por las estudiantes. Registrar las
+versiones exactas de los tres navegadores al iniciar la matriz de aceptación.
+El script cubre navegación, teclado, permisos, compra, salida, devolución, ajuste,
+anulación y cierre de sesión. NO equivale al 100 % de los casos de los 22 RF.
+Completar los casos restantes del documento en cada navegador y conservar evidencia.
+No ejecutar dos pruebas de movimientos a la vez. Modifican solo datos ficticios.
+INVENTARIO_EJECUTABLE permite indicar una ruta de navegador específica si es necesario.
+
+5. DISPONIBILIDAD (RNF-005)
+Acordar ANTES de medir la fecha de inicio y el horario de Costa Rica. Crear
+horario.local.json con esos datos (ejemplo de estructura, no horario aprobado):
+  {"fechaInicio":"AAAA-MM-DD","dias":[1,2,3,4,5],"desde":"08:00","hasta":"17:00"}
+0 es domingo y 6 es sábado. El período dura 21 días y el horario no cruza medianoche.
+
+Usar una cuenta de solo Consulta y la dirección de la instalación que se evaluará.
+Definir INVENTARIO_MONITOR_USUARIO e INVENTARIO_MONITOR_CLAVE solo en el entorno
+local; no guardar la contraseña en scripts, capturas, historial compartido ni GitHub.
+El monitor no escribe contraseñas, cookies ni contenido de las páginas en sus archivos.
+  npm run disponibilidad -- horario.local.json
+  npm run disponibilidad -- horario.local.json --resumen
+
+El monitor entra al sistema y consulta existencias cada minuto del horario. Dejarlo
+funcionando, preferiblemente en un equipo distinto del servidor. Los minutos sin
+registro cuentan como NO disponibles, incluidos apagados y mantenimientos. Tras
+reiniciarlo continúa el mismo registro. Un cambio de horario o URL inicia otro archivo.
+La medición no detecta interrupciones que comienzan y terminan entre dos muestras.
+No afirmar 98 % hasta completar las tres semanas. El resumen permite ver lo pendiente.
+Probar el cálculo sin iniciar la observación real:
+  node --test horario.test.cjs
+
+6. PANEL Y MODO OSCURO
+  node panel-accesibilidad.cjs
+  node modo-oscuro.cjs
+  npm run accesibilidad -- --oscuro
+  npm run accesibilidad -- --oscuro --contraste-alto
+
+Accesibilidad > Modo oscuro cambia la apariencia antes y después de iniciar sesión.
+Se conserva en este navegador; Restablecer vuelve al tema claro. Se puede combinar
+con contraste alto, tamaño de texto y subrayado. La impresión mantiene fondo claro.
+modo-oscuro.cjs comprueba teclado, persistencia, pestañas, almacenamiento bloqueado,
+impresión y pantallas entre 320 y 1440 px. No requiere modificar la base de datos.
+La matriz Revision-requisitos.csv identifica la implementación y las comprobaciones
+pendientes de cada requisito; no sustituye la aceptación completa en los tres navegadores.
+
+7. IDENTIDAD Y MENÚ LATERAL
+  node interfaz-marca.cjs
+
+Comprueba ingreso centrado, ausencia de fotos decorativas, secciones desplegables, permisos
+y cierre de sesión en la parte inferior izquierda para los tres perfiles. Incluye
+tema claro/oscuro y anchos de 320, 390 y 1440 px. En Firefox de Playwright puede
+separarse la interacción del análisis axe con --sin-analisis.
+
+8. IMAGEN OPCIONAL POR PRODUCTO
+  node imagenes-productos.cjs
+
+Requiere la migración ImagenesProductos. Las instrucciones para Visual Studio,
+los límites de los archivos y la actualización sugerida del escrito están en
+Imagenes-productos.txt. El Word no se modifica desde estas pruebas.

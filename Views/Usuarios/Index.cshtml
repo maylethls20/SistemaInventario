@@ -1,0 +1,121 @@
+@model List<SistemaInventario.ViewModels.UsuarioListadoViewModel>
+
+@{
+    ViewData["Title"] = "Usuarios";
+}
+
+<h1>Usuarios</h1>
+
+@if (TempData["Exito"] is string mensaje)
+{
+    <div class="alert alert-success" role="status">
+        @mensaje
+    </div>
+}
+
+@if (TempData["Error"] is string errorOperacion)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorOperacion
+    </div>
+}
+
+<p>
+    <a asp-area=""
+       asp-controller="Usuarios"
+       asp-action="Crear"
+       class="btn btn-primary">
+        Crear usuario
+    </a>
+</p>
+
+@if (ViewData["ErrorConsulta"] is string errorConsulta)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorConsulta
+    </div>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Reintentar
+    </a>
+}
+else if (Model.Count == 0)
+{
+    <p>No hay usuarios registrados.</p>
+}
+else
+{
+    <div class="table-responsive"
+         role="region"
+         aria-label="Listado de usuarios"
+         tabindex="0">
+
+        <table class="table table-striped table-hover align-middle">
+            <caption>Usuarios registrados, roles y estado.</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Usuario</th>
+                    <th scope="col">Correo electrónico</th>
+                    <th scope="col">Roles</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var usuario in Model)
+                {
+                    var accion = usuario.Activo
+                        ? "Desactivar"
+                        : "Activar";
+
+                    <tr>
+                        <td>@usuario.Nombre</td>
+                        <td>@usuario.Usuario</td>
+                        <td>@(usuario.Correo ?? "Sin correo")</td>
+                        <td>
+                            @(usuario.Roles.Count > 0
+                                ? string.Join(", ", usuario.Roles)
+                                : "Sin roles")
+                        </td>
+                        <td>
+                            <span class="status-tag @(usuario.Activo ? "" : "status-muted")">@(usuario.Activo ? "Activo" : "Inactivo")</span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-area=""
+                                   asp-controller="Usuarios"
+                                   asp-action="Editar"
+                                   asp-route-id="@usuario.Id"
+                                   class="btn btn-sm btn-outline-primary"
+                                   aria-label="@($"Editar al usuario {usuario.Usuario}")">
+                                    Editar
+                                </a>
+
+                                <form asp-area=""
+                                      asp-controller="Usuarios"
+                                      asp-action="CambiarEstado"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="Id"
+                                           value="@usuario.Id" />
+
+                                    <input type="hidden"
+                                           name="Activo"
+                                           value="@(usuario.Activo ? "false" : "true")" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm @(usuario.Activo ? "btn-outline-danger" : "btn-outline-success")"
+                                            aria-label="@($"{accion} al usuario {usuario.Usuario}")">
+                                        @accion
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,38 @@
+@model SistemaInventario.ViewModels.Roles.RolViewModel
+@{ ViewData["Title"] = string.IsNullOrEmpty(Model.Id) ? "Crear rol" : "Editar rol"; }
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Guardar" method="post" class="formulario">
+    <input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" maxlength="50" readonly="@Model.EsAdministrador" aria-describedby="nombre-error" />
+        <span asp-validation-for="Nombre" id="nombre-error" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Descripcion" class="form-label"></label>
+        <textarea asp-for="Descripcion" class="form-control" maxlength="200"></textarea>
+    </div>
+    @if (Model.EsAdministrador)
+    {
+        <p>Administrador conserva todos los permisos y no puede eliminarse.</p>
+    }
+    <fieldset class="mb-3">
+        <legend class="fs-5">Permisos</legend>
+        <p>Los cambios se aplican desde la siguiente acción de los usuarios asignados.</p>
+        @foreach (var permiso in Model.PermisosDisponibles)
+        {
+            var bloqueado = Model.EsAdministrador || permiso.SoloAdministrador;
+            var seleccionado = Model.EsAdministrador || (Model.PermisosSeleccionados?.Contains(permiso.Id) == true && !permiso.SoloAdministrador);
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="permiso-@permiso.Id" name="PermisosSeleccionados"
+                       value="@permiso.Id" checked="@seleccionado" disabled="@bloqueado" />
+                <label class="form-check-label" for="permiso-@permiso.Id">@permiso.Descripcion @(permiso.SoloAdministrador ? "(solo Administrador)" : "")</label>
+                @if (Model.EsAdministrador) { <input type="hidden" name="PermisosSeleccionados" value="@permiso.Id" /> }
+            </div>
+        }
+    </fieldset>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

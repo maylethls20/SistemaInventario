@@ -1,6 +1,51 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
-}
-<h1>@ViewData["Title"]</h1>
+@{ ViewData["Title"] = "Privacidad"; }
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row">
+    <div class="col-12 col-lg-9">
+        <h1>Privacidad</h1>
+        <p class="lead">Conozca qué información utiliza TecnoSystem RoxMay y para qué se registra.</p>
+        <p>Los datos permiten administrar las cuentas, controlar el inventario y dar seguimiento a las operaciones realizadas. El acceso a las funciones y a la información depende de los permisos de cada cuenta.</p>
+
+        <section class="mt-4" aria-labelledby="datos-registrados">
+            <h2 id="datos-registrados" class="h4">Información que se registra</h2>
+            <ul>
+                <li><strong>Cuentas de usuario:</strong> nombre, nombre de usuario, roles, estado de la cuenta y, cuando se proporciona, correo electrónico.</li>
+                <li><strong>Proveedores:</strong> identificación, nombre y datos de contacto registrados para gestionar las compras y devoluciones.</li>
+                <li><strong>Operaciones:</strong> productos, cantidades, fechas, referencias, motivos y cuenta responsable de los movimientos.</li>
+                <li><strong>Auditoría:</strong> acciones registradas sobre los datos del sistema, con su fecha y responsable.</li>
+            </ul>
+        </section>
+
+        <section class="mt-4" aria-labelledby="uso-informacion">
+            <h2 id="uso-informacion" class="h4">Para qué se utiliza la información</h2>
+            <p>La información se utiliza para identificar a quienes acceden, aplicar sus permisos, mantener las existencias y consultar compras, movimientos y reportes. La bitácora permite revisar los cambios registrados y está disponible únicamente para el administrador.</p>
+            <p>Al escribir referencias o motivos de una operación, incluya solo la información necesaria. No escriba contraseñas ni datos personales ajenos a la gestión del inventario.</p>
+        </section>
+
+        <section class="mt-4" aria-labelledby="correo-cuenta">
+            <h2 id="correo-cuenta" class="h4">Correo electrónico</h2>
+            <p>El correo de la cuenta es opcional y se registra como dato de contacto. La persona administradora puede consultarlo y actualizarlo desde Usuarios.</p>
+            <p>El sistema no envía mensajes ni enlaces para recuperar contraseñas. El ingreso se realiza con nombre de usuario y contraseña.</p>
+        </section>
+
+        <section class="mt-4" aria-labelledby="sesion-seguridad">
+            <h2 id="sesion-seguridad" class="h4">Sesión y protección de la cuenta</h2>
+            <p>El sistema utiliza cookies para mantener la sesión, proteger los formularios y mostrar mensajes después de una operación. Si bloquea estas cookies, algunas funciones pueden dejar de funcionar correctamente.</p>
+            <p>Las preferencias de accesibilidad se guardan localmente en este navegador y se comparten entre las cuentas que lo utilicen. Puede volver a la apariencia inicial mediante Accesibilidad → Restablecer.</p>
+            <p>Las contraseñas se almacenan de forma protegida y no se muestran en las consultas ni en la bitácora. Mantenga su contraseña en privado.</p>
+            <p>Cierre la sesión al terminar y evite guardar sus credenciales en equipos compartidos.</p>
+        </section>
+
+        <section class="mt-4" aria-labelledby="conservacion-historial">
+            <h2 id="conservacion-historial" class="h4">Conservación del historial</h2>
+            <p>Desactivar una cuenta o un proveedor no elimina sus registros anteriores. Esta información se conserva para mantener la relación con las operaciones y sus responsables.</p>
+            <p>Los movimientos anulados permanecen en el historial junto con la operación que los revierte. La aplicación no permite editar ni borrar los registros de la bitácora.</p>
+        </section>
+
+        <section class="mt-4 mb-4" aria-labelledby="consulta-correccion">
+            <h2 id="consulta-correccion" class="h4">Consultas y corrección de datos</h2>
+            <p>Para consultar o corregir los datos de su cuenta, comuníquese con la persona que administra el sistema en su organización. También puede solicitarle información sobre la conservación de los registros y el procedimiento para atender solicitudes relacionadas con sus datos.</p>
+            <p>Si registra un correo incorrecto o pierde acceso a ese buzón, solicite su actualización.</p>
+        </section>
+    </div>
+</div>

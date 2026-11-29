@@ -1,0 +1,77 @@
+@model FiltroComprasViewModel
+@{
+    ViewData["Title"] = "Devoluciones a proveedores";
+    string? Enlace(int pagina) => Url.Action("Index", new { Model.Buscar, Pagina = pagina });
+}
+<h1>Devoluciones a proveedores</h1>
+<partial name="_MensajesOperacion" />
+<p>Seleccione la compra vigente de la que proviene la devolución. Solo pueden devolverse productos de esa compra, hasta la cantidad pendiente de devolver.</p>
+<form asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-6">
+        <label asp-for="Buscar" class="form-label"></label>
+        <input asp-for="Buscar" class="form-control" maxlength="100" />
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <a asp-action="Index" class="btn btn-secondary">Limpiar</a>
+    </div>
+</form>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (ViewData["ErrorConsulta"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+    <a asp-action="Index">Reintentar</a>
+}
+else if (Model.Filas.Count == 0)
+{
+    <p role="status">No hay compras vigentes que coincidan con la búsqueda.</p>
+}
+else
+{
+    <p>@Model.Total compra(s). Página @Model.Pagina de @Model.Paginas.</p>
+    <div class="table-responsive" role="region" aria-label="Compras vigentes" tabindex="0">
+        <table class="table table-striped align-middle">
+            <caption>Compras vigentes, de la más reciente a la más antigua.</caption>
+            <thead>
+                <tr>
+                    <th scope="col">N.º</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Proveedor</th>
+                    <th scope="col">Referencia</th>
+                    <th scope="col">Unidades compradas</th>
+                    <th scope="col">Devueltas</th>
+                    <th scope="col">Pendientes de devolver</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Filas)
+                {
+                    <tr>
+                        <td>@c.Id</td>
+                        <td>@TextosMovimiento.Fecha(c.FechaUtc)</td>
+                        <td>@c.Proveedor</td>
+                        <td>@c.Referencia</td>
+                        <td>@c.Comprado</td>
+                        <td>@c.Devuelto</td>
+                        <td>@c.Pendiente</td>
+                        <td>
+                            @if (c.Pendiente > 0)
+                            {
+                                <a asp-action="Registrar" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary" aria-label="Registrar devolución de la compra @c.Id">Registrar devolución</a>
+                            }
+                            else
+                            {
+                                <span>Sin unidades pendientes</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Paginación" class="d-flex gap-3">
+        @if (Model.Pagina > 1) { <a href="@Enlace(Model.Pagina - 1)">Anterior</a> }
+        @if (Model.Pagina < Model.Paginas) { <a href="@Enlace(Model.Pagina + 1)">Siguiente</a> }
+    </nav>
+}

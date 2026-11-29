@@ -1,0 +1,60 @@
+@model SistemaInventario.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<section class="auth-panel" aria-labelledby="titulo-login">
+        <div class="auth-heading">
+            <partial name="_IconoTecnologia" />
+            <h1 id="titulo-login">Iniciar sesión</h1>
+            <p class="auth-intro">Ingrese sus datos para acceder al inventario.</p>
+        </div>
+
+        <form asp-controller="Cuenta"
+              asp-action="Login"
+              method="post">
+
+            <input asp-for="ReturnUrl" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Usuario" class="form-label"></label>
+
+                <input asp-for="Usuario"
+                       class="form-control"
+                       autocomplete="username"
+                       maxlength="50"
+                       aria-describedby="usuario-error" />
+
+                <span asp-validation-for="Usuario"
+                      id="usuario-error"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Contrasena" class="form-label"></label>
+
+                <input asp-for="Contrasena"
+                       type="password"
+                       class="form-control"
+                       autocomplete="current-password"
+                       aria-describedby="contrasena-error" />
+
+                <span asp-validation-for="Contrasena"
+                      id="contrasena-error"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Ingresar
+            </button>
+        </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

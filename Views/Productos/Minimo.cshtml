@@ -1,0 +1,15 @@
+@model SistemaInventario.ViewModels.Productos.MinimoViewModel
+@{ ViewData["Title"] = "Configurar mínimo"; }
+<h1>Configurar mínimo</h1>
+<p>@Model.Nombre</p>
+<form asp-action="Minimo" method="post" class="formulario">
+    <input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="ExistenciaMinima" class="form-label"></label>
+        <input asp-for="ExistenciaMinima" type="number" min="0" step="1" class="form-control" aria-describedby="minimo-ayuda" />
+        <p id="minimo-ayuda" class="form-text">Cantidad entera, igual o mayor que cero. No cambia la existencia actual.</p>
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar mínimo</button> <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

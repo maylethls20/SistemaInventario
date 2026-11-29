@@ -1,0 +1,30 @@
+@model SistemaInventario.ViewModels.Productos.FiltroProductosViewModel
+@using Microsoft.AspNetCore.Authorization
+@using SistemaInventario.Seguridad
+@inject IAuthorizationService Autorizacion
+@{ ViewData["Title"] = "Productos"; }
+<h1>Productos</h1>
+<partial name="_MensajesOperacion" />
+@if ((await Autorizacion.AuthorizeAsync(User, PermisosSistema.AdministrarProductos)).Succeeded)
+{
+    <p><a asp-action="Crear" class="btn btn-primary">Crear producto</a></p>
+}
+<form id="filtros-productos" asp-action="Index" method="get" data-buscar="@Url.Action("Buscar")" class="row g-3 mb-4">
+    <input type="hidden" name="Pagina" value="1" />
+    <div class="col-md-4"><label asp-for="Buscar" class="form-label">Código o nombre</label><input asp-for="Buscar" maxlength="100" class="form-control" /></div>
+    <div class="col-md-3"><label asp-for="CategoriaId" class="form-label">Categoría</label><select asp-for="CategoriaId" asp-items="Model.Categorias" class="form-select"><option value="">Todas</option></select></div>
+    <div class="col-md-3"><label asp-for="MarcaId" class="form-label">Marca</label><select asp-for="MarcaId" asp-items="Model.Marcas" class="form-select"><option value="">Todas</option></select></div>
+    <div class="col-md-2"><label asp-for="Activo" class="form-label">Estado</label><select asp-for="Activo" class="form-select"><option value="">Todos</option><option value="true">Activo</option><option value="false">Inactivo</option></select></div>
+    <div><button type="submit" class="btn btn-primary">Buscar</button> <a asp-action="Index" class="btn btn-secondary">Limpiar filtros</a></div>
+</form>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<p id="estado-busqueda" role="status" aria-live="polite"></p>
+<div id="error-busqueda" role="alert" class="alert alert-danger" hidden></div>
+<div id="resultados-productos" aria-busy="false" tabindex="-1" role="region" aria-label="Resultados de la búsqueda">
+@if (ViewData["ErrorConsulta"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+else { <partial name="_Resultados" model="Model.Resultado" /> }
+</div>
+@section Scripts { <script src="~/js/productos.js" asp-append-version="true"></script> }

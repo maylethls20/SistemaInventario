@@ -1,0 +1,82 @@
+@model FiltroAnulacionesViewModel
+@using SistemaInventario.Models.Enums
+@{
+    ViewData["Title"] = "Anular movimientos";
+    string? Enlace(int pagina) => Url.Action("Index", new { Model.Numero, Model.Tipo, Pagina = pagina });
+    var tipos = new[] { TipoMovimiento.Compra, TipoMovimiento.InventarioInicial, TipoMovimiento.Salida, TipoMovimiento.DevolucionProveedor, TipoMovimiento.Ajuste };
+}
+<h1>Anular movimientos</h1>
+<partial name="_MensajesOperacion" />
+<p>Se listan los movimientos vigentes. Anular un movimiento crea una anulación con el efecto contrario; el movimiento original se conserva marcado como anulado. Las compras con devoluciones vigentes requieren anular primero esas devoluciones.</p>
+<form asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-3">
+        <label asp-for="Numero" class="form-label"></label>
+        <input asp-for="Numero" type="number" min="1" step="1" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Tipo" class="form-label"></label>
+        <select asp-for="Tipo" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var t in tipos)
+            {
+                <option value="@t" selected="@(Model.Tipo == t)">@TextosMovimiento.Tipo(t)</option>
+            }
+        </select>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <a asp-action="Index" class="btn btn-secondary">Limpiar</a>
+    </div>
+</form>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (ViewData["ErrorConsulta"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+    <a asp-action="Index">Reintentar</a>
+}
+else if (Model.Filas.Count == 0)
+{
+    <p role="status">No hay movimientos vigentes que coincidan con la búsqueda.</p>
+}
+else
+{
+    <p>@Model.Total movimiento(s). Página @Model.Pagina de @Model.Paginas.</p>
+    <div class="table-responsive" role="region" aria-label="Movimientos vigentes" tabindex="0">
+        <table class="table table-striped align-middle">
+            <caption>Movimientos vigentes, del más reciente al más antiguo.</caption>
+            <thead>
+                <tr>
+                    <th scope="col">N.º</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Responsable</th>
+                    <th scope="col">Proveedor</th>
+                    <th scope="col">Referencia o motivo</th>
+                    <th scope="col">Productos</th>
+                    <th scope="col">Unidades</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model.Filas)
+                {
+                    <tr>
+                        <td>@f.Id</td>
+                        <td>@TextosMovimiento.Fecha(f.FechaUtc)</td>
+                        <td>@TextosMovimiento.Tipo(f.Tipo)</td>
+                        <td>@f.Responsable</td>
+                        <td>@f.Proveedor</td>
+                        <td>@(f.Referencia ?? f.Motivo)</td>
+                        <td>@f.Productos</td>
+                        <td>@f.Unidades</td>
+                        <td><a asp-action="Anular" asp-route-id="@f.Id" class="btn btn-sm btn-outline-danger" aria-label="Revisar y anular el movimiento @f.Id">Revisar y anular</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Paginación" class="d-flex gap-3">
+        @if (Model.Pagina > 1) { <a href="@Enlace(Model.Pagina - 1)">Anterior</a> }
+        @if (Model.Pagina < Model.Paginas) { <a href="@Enlace(Model.Pagina + 1)">Siguiente</a> }
+    </nav>
+}

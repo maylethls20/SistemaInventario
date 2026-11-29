@@ -1,0 +1,54 @@
+@model EntradaViewModel
+@using SistemaInventario.Models.Enums
+@{ ViewData["Title"] = "Registrar entrada"; var esCompra = Model.Tipo != TipoMovimiento.InventarioInicial; }
+<h1>Registrar entrada</h1>
+<partial name="_MensajesOperacion" />
+<p>Registre una compra a un proveedor o el inventario inicial de productos. Las existencias aumentan al confirmar; la fecha y el responsable se guardan automáticamente.</p>
+<form asp-action="Registrar" method="post" data-un-envio>
+    <input asp-for="ClaveOperacion" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+    <fieldset class="mb-3">
+        <legend class="fs-5">Tipo de entrada</legend>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" asp-for="Tipo" id="tipo-compra" value="@TipoMovimiento.Compra" data-tipo-entrada />
+            <label class="form-check-label" for="tipo-compra">Compra</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" asp-for="Tipo" id="tipo-inicial" value="@TipoMovimiento.InventarioInicial" data-tipo-entrada />
+            <label class="form-check-label" for="tipo-inicial">Inventario inicial</label>
+        </div>
+        <p class="form-text mb-0">El inventario inicial solo se permite una vez por producto y antes de cualquier otro movimiento.</p>
+    </fieldset>
+
+    <div class="mb-3" id="grupo-proveedor" hidden="@(!esCompra)">
+        <label asp-for="ProveedorId" class="form-label">Proveedor (obligatorio para compras)</label>
+        <select asp-for="ProveedorId" asp-items="Model.Proveedores" class="form-select" aria-describedby="error-ProveedorId">
+            <option value="">Seleccione un proveedor activo</option>
+        </select>
+        <span asp-validation-for="ProveedorId" id="error-ProveedorId" class="text-danger"></span>
+        @if (Model.Proveedores.Count == 0)
+        {
+            <p class="form-text">No hay proveedores activos registrados.</p>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Referencia" class="form-label">Referencia (número de factura, documento u observación)</label>
+        <input asp-for="Referencia" class="form-control" maxlength="100" aria-describedby="error-Referencia" />
+        <span asp-validation-for="Referencia" id="error-Referencia" class="text-danger"></span>
+    </div>
+
+    @if (Model.Productos.Count == 0)
+    {
+        <p class="alert alert-warning">No hay productos activos registrados.</p>
+    }
+    <partial name="_LineasMovimiento" model="Model" />
+
+    <button class="btn btn-primary" type="submit">Registrar entrada</button>
+    <a asp-controller="Existencias" asp-action="Index" class="btn btn-secondary">Ver existencias</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/movimientos.js" asp-append-version="true"></script>
+}

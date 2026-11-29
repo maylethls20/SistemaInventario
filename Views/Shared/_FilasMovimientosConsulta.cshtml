@@ -1,0 +1,18 @@
+@model List<SistemaInventario.ViewModels.Consultas.FilaMovimientoConsulta>
+<div class="table-responsive" role="region" aria-label="Movimientos consultados" tabindex="0">
+<table class="table table-striped align-middle">
+    <caption>Fechas y horas de Costa Rica. Cada fila corresponde a un producto dentro de un movimiento.</caption>
+    <thead><tr><th scope="col">Movimiento</th><th scope="col">Producto</th><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Cantidad</th><th scope="col">Efecto</th><th scope="col">Referencia o motivo</th><th scope="col">Estado</th><th scope="col">Responsable</th></tr></thead>
+    <tbody>
+    @foreach (var f in Model)
+    {
+        <tr><td>@f.Id
+            @if (f.MovimientoAnuladoId.HasValue) { <div>Revierte el movimiento @f.MovimientoAnuladoId</div> }
+            @if (f.CompraOrigenId.HasValue) { <div>Compra de origen @f.CompraOrigenId</div> }
+        </td><td>@f.Codigo — @f.Producto</td><td>@TextosMovimiento.Fecha(f.FechaUtc)</td>
+        <td>@TextosMovimiento.Tipo(f.Tipo)</td><td>@f.Cantidad</td><td>@(f.Efecto > 0 ? "Aumento" : "Disminución")</td>
+        <td>@f.Referencia @f.Motivo</td><td>@TextosMovimiento.Estado(f.Estado)</td><td>@f.Responsable</td></tr>
+    }
+    </tbody>
+</table>
+</div>

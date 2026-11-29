@@ -1,0 +1,54 @@
+@model SistemaInventario.ViewModels.Productos.ResultadoProductos
+@using Microsoft.AspNetCore.Authorization
+@using SistemaInventario.Seguridad
+@inject IAuthorizationService Autorizacion
+@{
+    var administrar = (await Autorizacion.AuthorizeAsync(User, PermisosSistema.AdministrarProductos)).Succeeded;
+    var minimos = (await Autorizacion.AuthorizeAsync(User, PermisosSistema.ConfigurarMinimos)).Succeeded;
+    string? Enlace(int pagina) => Url.Action("Index", "Productos", new {
+        Buscar = Context.Request.Query["Buscar"].ToString(), CategoriaId = Context.Request.Query["CategoriaId"].ToString(),
+        MarcaId = Context.Request.Query["MarcaId"].ToString(), Activo = Context.Request.Query["Activo"].ToString(), Pagina = pagina });
+}
+@if (Model.Total == 0) { <p>No se encontraron productos.</p> }
+else
+{
+<p>@Model.Total productos. Página @Model.Pagina de @Model.Paginas.</p>
+<div class="table-responsive" role="region" aria-label="Resultados de productos" tabindex="0">
+<table class="table table-striped align-middle">
+<caption>Montos en colones (CRC). El precio de venta es informativo.</caption>
+<thead><tr><th scope="col">Imagen</th><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Categoría</th><th scope="col">Marca</th><th scope="col">Costo</th><th scope="col">Precio</th><th scope="col">Existencias</th><th scope="col">Mínimo</th><th scope="col">Estado</th>@if(administrar || minimos){<th scope="col">Acciones</th>}</tr></thead>
+<tbody>
+@foreach (var p in Model.Filas)
+{
+    <tr><td>
+        @if (p.ImagenVersion.HasValue)
+        {
+            <a asp-controller="Productos" asp-action="Imagen" asp-route-id="@p.Id" asp-route-v="@p.ImagenVersion" target="_blank" rel="noopener" aria-label="Ver imagen de @p.Nombre (abre otra pestaña)">
+                <img class="product-thumbnail" src="@Url.Action("Imagen", "Productos", new { id = p.Id, v = p.ImagenVersion })" alt="@p.Nombre" width="64" height="64" loading="lazy" decoding="async" />
+            </a>
+        }
+        else { <span class="text-muted product-no-image">Sin imagen</span> }
+    </td><td>@p.Codigo</td><td>@p.Nombre</td><td>@p.Categoria</td><td>@p.Marca</td><td>@p.CostoReferencia.ToString("N2")</td><td>@p.PrecioVenta.ToString("N2")</td><td>@p.ExistenciaActual</td><td>@p.ExistenciaMinima</td><td><span class="status-tag @(p.Activo ? "" : "status-muted")">@(p.Activo ? "Activo" : "Inactivo")</span></td>
+    @if (administrar || minimos)
+    {
+    <td><div class="d-flex gap-2 flex-wrap">
+        @if (administrar)
+        {
+            <a asp-controller="Productos" asp-action="Editar" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary" aria-label="Editar @p.Nombre">Editar</a>
+            <form asp-controller="Productos" asp-action="CambiarEstado" method="post">
+                <input type="hidden" name="Id" value="@p.Id" /><input type="hidden" name="Version" value="@p.Version" />
+                <input type="hidden" name="Activo" value="@(p.Activo ? "false" : "true")" />
+                <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="@($"{(p.Activo ? "Desactivar" : "Activar")} {p.Nombre}")">@(p.Activo ? "Desactivar" : "Activar")</button>
+            </form>
+        }
+        @if (minimos) { <a asp-controller="Productos" asp-action="Minimo" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary" aria-label="Configurar mínimo de @p.Nombre">Mínimo</a> }
+    </div></td>
+    }
+    </tr>
+}
+</tbody></table></div>
+<nav aria-label="Páginas de productos" class="d-flex gap-3">
+    @if (Model.Pagina > 1) { <a href="@Enlace(Model.Pagina - 1)" data-pagina="@(Model.Pagina - 1)">Anterior</a> }
+    @if (Model.Pagina < Model.Paginas) { <a href="@Enlace(Model.Pagina + 1)" data-pagina="@(Model.Pagina + 1)">Siguiente</a> }
+</nav>
+}

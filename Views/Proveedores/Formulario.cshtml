@@ -1,0 +1,32 @@
+@model SistemaInventario.ViewModels.Catalogos.ProveedorViewModel
+@{ ViewData["Title"] = (Model.Id == 0 ? "Crear" : "Editar") + " — Proveedores"; }
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Guardar" method="post" class="formulario">
+    <input asp-for="Id" type="hidden" />
+    <input asp-for="Version" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Identificacion" class="form-label"></label>
+        <input asp-for="Identificacion" class="form-control" maxlength="30" aria-describedby="error-Identificacion" />
+        <span asp-validation-for="Identificacion" id="error-Identificacion" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" maxlength="100" aria-describedby="error-Nombre" />
+        <span asp-validation-for="Nombre" id="error-Nombre" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Telefono" class="form-label"></label>
+        <input asp-for="Telefono" class="form-control" maxlength="20" aria-describedby="error-Telefono" />
+        <span asp-validation-for="Telefono" id="error-Telefono" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Correo" class="form-label"></label>
+        <input asp-for="Correo" type="email" class="form-control" maxlength="100" aria-describedby="error-Correo" />
+        <span asp-validation-for="Correo" id="error-Correo" class="text-danger"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

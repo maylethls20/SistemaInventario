@@ -1,0 +1,48 @@
+IMÁGENES POR PRODUCTO
+
+Actualizar en Visual Studio
+1. Detener la aplicación y hacer Git > Pull en revision-usuarios
+   (rama que sigue a origin/feature/interfaz-inventario).
+2. Compilar para restaurar los paquetes y comprobar el proyecto.
+3. Abrir Herramientas > Administrador de paquetes NuGet > Consola del
+   Administrador de paquetes. Seleccionar SistemaInventario como proyecto.
+4. Ejecutar: Update-Database
+   La nueva migración es 20261129010503_ImagenesProductos.
+5. Ejecutar con F5 y abrir Productos > Crear o Editar.
+
+Uso
+- Imagen opcional: JPG o PNG, hasta 2 MB y 4096 × 4096 píxeles.
+- Elegir un archivo y guardar para agregar o reemplazar la imagen.
+- Guardar sin elegir otro archivo conserva la imagen actual.
+- Marcar Quitar imagen actual y guardar para eliminarla.
+- No marcar Quitar mientras se carga un archivo nuevo.
+- El listado muestra una miniatura que se puede abrir en otra pestaña.
+- Los productos sin fotografía muestran Sin imagen; no se asignan imágenes
+  predeterminadas. El inicio de sesión y la página de inicio no tienen fotos.
+
+Almacenamiento y permisos
+Las imágenes se guardan en ImagenesProductos, relacionadas con Productos por
+ProductoId. Forman parte del respaldo de SQL Server. Las consultas de productos
+y movimientos no cargan sus bytes; cada imagen se solicita por separado.
+La carga y eliminación requieren AdministrarProductos. Ver la imagen requiere
+ConsultarProductos y una cuenta activa. La foto, los datos y la auditoría se
+confirman juntos. Cambiar una foto no modifica existencias.
+Los archivos se decodifican y se vuelven a guardar como imagen con StbImageNext
+1.2.1 (MIT/Unlicense). No se utilizan rutas o nombres enviados por el navegador.
+
+Actualización sugerida para el escrito (la usuaria modifica el Word)
+RF-006: agregar imagen opcional del producto; formatos JPG/PNG y máximo 2 MB.
+Criterios: cargar, consultar, reemplazar y quitar una imagen; rechazar archivos
+inválidos sin perder la imagen anterior ni modificar las existencias.
+Modelo de datos: Producto.ImagenVersion (Guid opcional) permite detectar cambios
+concurrentes. ImagenProducto contiene ProductoId (PK y FK), Contenido (byte[])
+y TipoContenido (string). Cada producto puede tener cero o una imagen.
+No se agrega un módulo ni recuperación de contraseña.
+
+Pruebas
+- PruebasImagenesProductos.cs: opcionalidad, reemplazo, conservación, eliminación,
+  límites y formato, rollback, edición desactualizada y permisos.
+- node imagenes-productos.cjs: carga real desde navegador, miniatura, formato,
+  rechazo, reemplazo, acceso protegido, eliminación y formulario móvil oscuro.
+- Para Firefox de Playwright: node imagenes-productos.cjs --sin-analisis
+Usar únicamente la instalación aislada de pruebas descrita en LEEME.txt.

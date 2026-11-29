@@ -1,0 +1,30 @@
+@model SalidaViewModel
+@{ ViewData["Title"] = "Registrar salida"; }
+<h1>Registrar salida</h1>
+<partial name="_MensajesOperacion" />
+<p>Registre la salida de productos del inventario (por ejemplo, una venta o un consumo interno). No se generan facturas ni cobros. Para devolver productos a un proveedor use <a asp-controller="Devoluciones" asp-action="Index">Devoluciones a proveedores</a>.</p>
+<form asp-action="Registrar" method="post" data-un-envio>
+    <input asp-for="ClaveOperacion" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+    <div class="mb-3">
+        <label asp-for="Motivo" class="form-label"></label>
+        <textarea asp-for="Motivo" class="form-control" rows="2" maxlength="200" aria-describedby="error-Motivo ayuda-Motivo"></textarea>
+        <div id="ayuda-Motivo" class="form-text">Obligatorio. Máximo 200 caracteres.</div>
+        <span asp-validation-for="Motivo" id="error-Motivo" class="text-danger"></span>
+    </div>
+
+    @if (Model.Productos.Count == 0)
+    {
+        <p class="alert alert-warning">No hay productos activos registrados.</p>
+    }
+    <partial name="_LineasMovimiento" model="Model" />
+    <p class="form-text">La disponibilidad se verifica al confirmar. Si algún producto no tiene suficientes unidades, no se registra ninguna parte de la salida.</p>
+
+    <button class="btn btn-primary" type="submit">Registrar salida</button>
+    <a asp-controller="Existencias" asp-action="Index" class="btn btn-secondary">Ver existencias</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/movimientos.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,102 @@
+@model SistemaInventario.ViewModels.EditarUsuarioViewModel
+
+@{
+    ViewData["Title"] = "Editar usuario";
+}
+
+<h1>Editar usuario</h1>
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6">
+        <p class="text-muted">
+            Al guardar cambios, el usuario deberá iniciar sesión nuevamente.
+        </p>
+
+        <form asp-area=""
+              asp-controller="Usuarios"
+              asp-action="Editar"
+              method="post">
+
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="Version" type="hidden" />
+
+            <div asp-validation-summary="All"
+                 class="text-danger"
+                 role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre"
+                       class="form-control"
+                       maxlength="100"
+                       aria-describedby="nombre-error" />
+                <span asp-validation-for="Nombre"
+                      id="nombre-error"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Usuario" class="form-label"></label>
+                <input asp-for="Usuario"
+                       class="form-control"
+                       maxlength="50"
+                       autocomplete="off"
+                       aria-describedby="usuario-error" />
+                <span asp-validation-for="Usuario"
+                      id="usuario-error"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label"></label>
+                <input asp-for="Correo" type="email" class="form-control" maxlength="256" autocomplete="email" aria-describedby="correo-ayuda correo-error" />
+                <div id="correo-ayuda" class="form-text">Opcional. Ingrese una dirección válida de hasta 256 caracteres.</div>
+                <span asp-validation-for="Correo" id="correo-error" class="text-danger"></span>
+            </div>
+
+            <fieldset class="mb-3" aria-describedby="roles-error">
+                <legend class="fs-6">Roles</legend>
+                <p>Seleccione al menos un rol.</p>
+
+                @foreach (var rol in Model.RolesDisponibles)
+                {
+                    var seleccionado = Model.RolesSeleccionados?
+                        .Contains(rol.Value ?? string.Empty) == true;
+
+                    <div class="form-check">
+                        <input type="checkbox"
+                               class="form-check-input"
+                               id="rol-@rol.Value"
+                               name="RolesSeleccionados"
+                               value="@rol.Value"
+                               checked="@seleccionado" />
+
+                        <label class="form-check-label"
+                               for="rol-@rol.Value">
+                            @rol.Text
+                        </label>
+                    </div>
+                }
+
+                <span asp-validation-for="RolesSeleccionados"
+                      id="roles-error"
+                      class="text-danger"></span>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar cambios
+            </button>
+
+            <a asp-area=""
+               asp-controller="Usuarios"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Volver al listado
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

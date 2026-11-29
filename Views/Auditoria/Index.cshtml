@@ -1,0 +1,35 @@
+@model SistemaInventario.ViewModels.Auditoria.AuditoriaViewModel
+@{ ViewData["Title"] = "Auditoría";
+    string? Enlace(int pagina) => Url.Action("Index", new { Desde = Model.Desde?.ToString("yyyy-MM-dd"), Hasta = Model.Hasta?.ToString("yyyy-MM-dd"), Model.ResponsableId, Model.Accion, Pagina = pagina });
+}
+<h1>Auditoría</h1>
+<p>Fechas y horas de Costa Rica (UTC−6). Los registros son de solo lectura.</p>
+<form asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-3"><label asp-for="Desde" class="form-label"></label><input asp-for="Desde" type="date" class="form-control" /></div>
+    <div class="col-md-3"><label asp-for="Hasta" class="form-label"></label><input asp-for="Hasta" type="date" class="form-control" /></div>
+    <div class="col-md-3"><label asp-for="ResponsableId" class="form-label">Responsable</label><select asp-for="ResponsableId" asp-items="Model.Responsables" class="form-select"><option value="">Todos</option></select></div>
+    <div class="col-md-3"><label asp-for="Accion" class="form-label">Acción</label><select asp-for="Accion" asp-items="Model.Acciones" class="form-select"><option value="">Todas</option></select></div>
+    <div><button type="submit" class="btn btn-primary">Consultar</button> <a asp-action="Index" class="btn btn-secondary">Limpiar filtros</a></div>
+</form>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (ViewData["ErrorConsulta"] is string error)
+{ <div class="alert alert-danger" role="alert">@error</div> }
+else if (ViewData.ModelState.IsValid)
+{
+    if (Model.Total == 0) { <p>No se encontraron registros.</p> }
+    else
+    {
+    <p>@Model.Total registros. Página @Model.Pagina de @Model.Paginas.</p>
+    <div class="table-responsive" role="region" aria-label="Auditoría" tabindex="0">
+    <table class="table table-striped"><caption>Acciones confirmadas.</caption>
+    <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Responsable</th><th scope="col">Acción</th><th scope="col">Entidad</th><th scope="col">Registro</th><th scope="col">Descripción</th></tr></thead>
+    <tbody>@foreach (var a in Model.Filas)
+    {
+        <tr><td>@a.FechaUtc.AddHours(-6).ToString("dd/MM/yyyy HH:mm:ss")</td><td>@a.Responsable</td><td>@a.Accion</td><td>@a.Entidad</td><td class="identificador">@a.RegistroId</td><td>@a.Descripcion</td></tr>
+    }</tbody></table></div>
+    <nav aria-label="Páginas de auditoría" class="d-flex gap-3">
+        @if (Model.Pagina > 1) { <a href="@Enlace(Model.Pagina - 1)">Anterior</a> }
+        @if (Model.Pagina < Model.Paginas) { <a href="@Enlace(Model.Pagina + 1)">Siguiente</a> }
+    </nav>
+    }
+}

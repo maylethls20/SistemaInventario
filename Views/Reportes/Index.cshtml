@@ -1,0 +1,42 @@
+@model SistemaInventario.ViewModels.Consultas.ReporteMovimientosViewModel
+@using SistemaInventario.Models.Enums
+@{ ViewData["Title"] = "Reporte de movimientos";
+    string? Pagina(int numero) => Url.Action("Index", new { Model.ProductoId, Model.Tipo, Desde = Model.Desde?.ToString("yyyy-MM-dd"), Hasta = Model.Hasta?.ToString("yyyy-MM-dd"), Pagina = numero, Consultar = true }); }
+<h1>Reporte de movimientos</h1>
+<p>Las fechas incluyen ambos días completos, según la hora de Costa Rica.</p>
+<form asp-action="Index" method="get" class="row g-3 mb-3">
+    <input type="hidden" name="Consultar" value="true" />
+    <div class="col-md-3"><label asp-for="Desde" class="form-label"></label><input asp-for="Desde" class="form-control" required /></div>
+    <div class="col-md-3"><label asp-for="Hasta" class="form-label"></label><input asp-for="Hasta" class="form-control" required /></div>
+    <div class="col-md-3"><label asp-for="ProductoId" class="form-label"></label><select asp-for="ProductoId" asp-items="Model.Productos" class="form-select"><option value="">Todos</option></select></div>
+    <div class="col-md-3"><label asp-for="Tipo" class="form-label"></label><select asp-for="Tipo" class="form-select"><option value="">Todos</option>
+        @foreach (var tipo in Enum.GetValues<TipoMovimiento>()) { <option value="@tipo">@TextosMovimiento.Tipo(tipo)</option> }
+    </select></div>
+    <div><button type="submit" class="btn btn-primary">Generar reporte</button> <a asp-action="Index" class="btn btn-secondary">Limpiar filtros</a></div>
+</form>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (ViewData["ErrorConsulta"] is string error)
+{ <p class="alert alert-danger" role="alert">@error</p> }
+else if (ViewData.ModelState.IsValid && Model.Consultado)
+{
+    @if (Model.Total == 0) { <p role="status">No hay movimientos que coincidan con los filtros.</p> }
+    else
+    {
+        <h2 class="h4">Totales por producto</h2>
+        <p>Los totales corresponden a todos los resultados filtrados, no solo a esta página. La diferencia del período no es la existencia actual.</p>
+        <div class="table-responsive" role="region" aria-label="Totales por producto" tabindex="0">
+            <table class="table table-striped"><caption>Unidades según su efecto. Las anulaciones se cuentan en su propia fecha.</caption>
+                <thead><tr><th scope="col">Producto</th><th scope="col">Aumentos</th><th scope="col">Disminuciones</th><th scope="col">Diferencia</th></tr></thead>
+                <tbody>@foreach (var t in Model.Totales) { <tr><td>@t.Codigo — @t.Producto</td><td>@t.Aumentos</td><td>@t.Disminuciones</td><td>@t.Diferencia</td></tr> }</tbody>
+            </table>
+        </div>
+        <h2 class="h4">Detalle</h2>
+        <p role="status">@Model.Total registros de productos en movimientos. Página @Model.Pagina de @Model.Paginas.</p>
+        <partial name="_FilasMovimientosConsulta" model="Model.Filas" />
+        <nav aria-label="Páginas del reporte" class="d-flex gap-3">
+            @if (Model.Pagina > 1) { <a href="@Pagina(Model.Pagina - 1)">Anterior</a> }
+            @if (Model.Pagina < Model.Paginas) { <a href="@Pagina(Model.Pagina + 1)">Siguiente</a> }
+        </nav>
+    }
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

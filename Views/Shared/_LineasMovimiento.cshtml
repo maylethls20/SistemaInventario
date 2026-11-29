@@ -1,0 +1,77 @@
+@model IFormularioLineas
+@*
+    Filas de productos y cantidades para entradas y salidas.
+    Los nombres Lineas[i].ProductoId y Lineas[i].Cantidad se renumeran en movimientos.js.
+*@
+@functions {
+    string? Error(string clave) => ViewData.ModelState.TryGetValue(clave, out var estado)
+        ? estado!.Errors.Select(e => string.IsNullOrEmpty(e.ErrorMessage) ? "Valor inválido." : e.ErrorMessage).FirstOrDefault()
+        : null;
+}
+<fieldset class="mb-3" data-lineas data-plantilla="plantilla-linea" data-maximo="@NucleoMovimientos.MaximoLineas">
+    <legend class="fs-5">Productos</legend>
+    <p class="form-text">Seleccione productos activos e indique cantidades enteras mayores que cero. Cada producto puede aparecer una sola vez.</p>
+    <div class="table-responsive" role="region" aria-label="Productos de la operación" tabindex="0">
+        <table class="table align-middle">
+            <caption class="visually-hidden">Productos incluidos en la operación</caption>
+            <thead>
+                <tr>
+                    <th scope="col">N.º</th>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Cantidad</th>
+                    <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody data-cuerpo>
+                @for (var i = 0; i < Model.Lineas.Count; i++)
+                {
+                    var linea = Model.Lineas[i];
+                    <tr data-linea>
+                        <td data-numero>@(i + 1)</td>
+                        <td>
+                            <label class="visually-hidden" for="Lineas_@(i)__ProductoId" data-etiqueta="ProductoId">Producto</label>
+                            <select class="form-select" id="Lineas_@(i)__ProductoId" name="Lineas[@i].ProductoId" data-campo="ProductoId" required>
+                                <option value="">Seleccione un producto</option>
+                                @foreach (var p in Model.Productos)
+                                {
+                                    <option value="@p.Value" selected="@(p.Value == linea.ProductoId?.ToString())">@p.Text</option>
+                                }
+                            </select>
+                            <span class="text-danger" data-campo="ProductoId" data-valmsg-for="Lineas[@i].ProductoId" data-valmsg-replace="true">@Error($"Lineas[{i}].ProductoId")</span>
+                        </td>
+                        <td style="max-width: 10rem">
+                            <label class="visually-hidden" for="Lineas_@(i)__Cantidad" data-etiqueta="Cantidad">Cantidad</label>
+                            <input class="form-control" type="number" min="1" max="@NucleoMovimientos.CantidadMaxima" step="1" inputmode="numeric"
+                                   id="Lineas_@(i)__Cantidad" name="Lineas[@i].Cantidad" value="@linea.Cantidad" data-campo="Cantidad" required />
+                            <span class="text-danger" data-campo="Cantidad" data-valmsg-for="Lineas[@i].Cantidad" data-valmsg-replace="true">@Error($"Lineas[{i}].Cantidad")</span>
+                        </td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger" data-quitar>Quitar</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <button type="button" class="btn btn-outline-primary" data-agregar>Agregar producto</button>
+    <template id="plantilla-linea">
+        <tr data-linea>
+            <td data-numero></td>
+            <td>
+                <label class="visually-hidden" data-etiqueta="ProductoId">Producto</label>
+                <select class="form-select" data-campo="ProductoId" required>
+                    <option value="">Seleccione un producto</option>
+                    @foreach (var p in Model.Productos)
+                    {
+                        <option value="@p.Value">@p.Text</option>
+                    }
+                </select>
+                <span class="text-danger" data-campo="ProductoId" data-valmsg-replace="true"></span>
+            </td>
+            <td style="max-width: 10rem">
+                <label class="visually-hidden" data-etiqueta="Cantidad">Cantidad</label>
+                <input class="form-control" type="number" min="1" max="@NucleoMovimientos.CantidadMaxima" step="1" inputmode="numeric" data-campo="Cantidad" required />
+                <span class="text-danger" data-campo="Cantidad" data-valmsg-replace="true"></span>
+            </td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger" data-quitar>Quitar</button></td>
+        </tr>
+    </template>
+</fieldset>

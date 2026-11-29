@@ -8,12 +8,21 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="StbImageNext" Version="1.2.1" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15" />
+  </ItemGroup>
+
+  <!-- El proyecto de pruebas vive dentro del repositorio; no debe compilarse como parte de la aplicación web. -->
+  <ItemGroup>
+    <Compile Remove="Pruebas\**" />
+    <Content Remove="Pruebas\**" />
+    <EmbeddedResource Remove="Pruebas\**" />
+    <None Remove="Pruebas\**" />
   </ItemGroup>
 
 </Project>

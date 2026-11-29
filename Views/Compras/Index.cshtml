@@ -1,0 +1,35 @@
+@model SistemaInventario.ViewModels.Consultas.ConsultaComprasViewModel
+@{ ViewData["Title"] = "Consulta de compras";
+    string? Pagina(int numero) => Url.Action("Index", new { Model.ProveedorId, Model.Referencia, Desde = Model.Desde?.ToString("yyyy-MM-dd"), Hasta = Model.Hasta?.ToString("yyyy-MM-dd"), Pagina = numero }); }
+<h1>Consulta de compras</h1>
+<p>Incluye compras vigentes y anuladas. Las fechas corresponden a Costa Rica.</p>
+<form asp-action="Index" method="get" class="row g-3 mb-3">
+    <div class="col-md-3"><label asp-for="ProveedorId" class="form-label"></label><select asp-for="ProveedorId" asp-items="Model.Proveedores" class="form-select"><option value="">Todos</option></select></div>
+    <div class="col-md-3"><label asp-for="Referencia" class="form-label"></label><input asp-for="Referencia" class="form-control" maxlength="100" /></div>
+    <div class="col-md-3"><label asp-for="Desde" class="form-label"></label><input asp-for="Desde" class="form-control" /></div>
+    <div class="col-md-3"><label asp-for="Hasta" class="form-label"></label><input asp-for="Hasta" class="form-control" /></div>
+    <div><button type="submit" class="btn btn-primary">Consultar</button> <a asp-action="Index" class="btn btn-secondary">Limpiar filtros</a></div>
+</form>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (ViewData["ErrorConsulta"] is string error)
+{ <p class="alert alert-danger" role="alert">@error</p> }
+else if (ViewData.ModelState.IsValid && Model.Consultado)
+{
+    @if (Model.Total == 0) { <p role="status">No se encontraron compras.</p> }
+    else
+    {
+        <p role="status">@Model.Total compras. Página @Model.Pagina de @Model.Paginas.</p>
+        <div class="table-responsive" role="region" aria-label="Compras consultadas" tabindex="0">
+            <table class="table table-striped align-middle"><caption>Las unidades devueltas incluyen únicamente devoluciones vigentes.</caption>
+            <thead><tr><th scope="col">Compra</th><th scope="col">Fecha</th><th scope="col">Proveedor</th><th scope="col">Referencia</th><th scope="col">Estado</th><th scope="col">Responsable</th><th scope="col">Recibidas</th><th scope="col">Devueltas</th><th scope="col">Detalle</th></tr></thead>
+            <tbody>@foreach (var f in Model.Filas)
+            { <tr><td>@f.Id</td><td>@TextosMovimiento.Fecha(f.FechaUtc)</td><td>@f.Proveedor</td><td>@f.Referencia</td><td>@TextosMovimiento.Estado(f.Estado)</td><td>@f.Responsable</td><td>@f.Recibidas</td><td>@f.Devueltas</td><td><a asp-action="Detalle" asp-route-id="@f.Id" aria-label="Ver detalle de la compra @f.Id">Ver detalle</a></td></tr> }
+            </tbody></table>
+        </div>
+        <nav aria-label="Páginas de compras" class="d-flex gap-3">
+            @if (Model.Pagina > 1) { <a href="@Pagina(Model.Pagina - 1)">Anterior</a> }
+            @if (Model.Pagina < Model.Paginas) { <a href="@Pagina(Model.Pagina + 1)">Siguiente</a> }
+        </nav>
+    }
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

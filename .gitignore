@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Evidencias locales de las pruebas no funcionales; pueden contener datos de la instalación.
+Pruebas/NoFuncionales/resultados/
+Pruebas/NoFuncionales/horario.local.json

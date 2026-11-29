@@ -1,0 +1,68 @@
+@using Microsoft.AspNetCore.Authorization
+@using SistemaInventario.Seguridad
+@inject IAuthorizationService Autorizacion
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var inicio = controlador == "Home" && accion == "Index";
+    var grupos = new[]
+    {
+        ("Inventario", new[]
+        {
+            ("Existencias", "Existencias", "Index", PermisosSistema.ConsultarExistencias),
+            ("Productos", "Productos", "Index", PermisosSistema.ConsultarProductos),
+            ("Existencias bajas", "Alertas", "Index", PermisosSistema.ConsultarAlertas),
+            ("Categorías", "Categorias", "Index", PermisosSistema.AdministrarCategorias),
+            ("Marcas", "Marcas", "Index", PermisosSistema.AdministrarMarcas),
+            ("Proveedores", "Proveedores", "Index", PermisosSistema.AdministrarProveedores)
+        }),
+        ("Movimientos", new[]
+        {
+            ("Registrar entrada", "Entradas", "Registrar", PermisosSistema.RegistrarEntradas),
+            ("Registrar salida", "Salidas", "Registrar", PermisosSistema.RegistrarSalidas),
+            ("Devoluciones a proveedores", "Devoluciones", "Index", PermisosSistema.RegistrarDevoluciones),
+            ("Registrar ajuste", "Ajustes", "Registrar", PermisosSistema.RegistrarAjustes),
+            ("Anular movimientos", "Anulaciones", "Index", PermisosSistema.AnularMovimientos)
+        }),
+        ("Consultas", new[]
+        {
+            ("Historial", "Historial", "Index", PermisosSistema.ConsultarHistorial),
+            ("Compras", "Compras", "Index", PermisosSistema.ConsultarCompras),
+            ("Reportes", "Reportes", "Index", PermisosSistema.ConsultarReportes)
+        }),
+        ("Administración", new[]
+        {
+            ("Usuarios", "Usuarios", "Index", PermisosSistema.AdministrarUsuarios),
+            ("Roles y permisos", "Roles", "Index", PermisosSistema.AdministrarRoles),
+            ("Auditoría", "Auditoria", "Index", PermisosSistema.ConsultarAuditoria)
+        })
+    };
+}
+<nav aria-label="Navegación principal">
+    <a class="sidebar-link @(inicio ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(inicio ? "page" : null)">Inicio</a>
+    @foreach (var grupo in grupos)
+    {
+        var permitidos = new List<(string Texto, string Controlador, string Accion)>();
+        foreach (var enlace in grupo.Item2)
+        {
+            if ((await Autorizacion.AuthorizeAsync(User, enlace.Item4)).Succeeded)
+                permitidos.Add((enlace.Item1, enlace.Item2, enlace.Item3));
+        }
+        if (permitidos.Count > 0)
+        {
+            var abierto = permitidos.Any(e => string.Equals(controlador, e.Controlador, StringComparison.OrdinalIgnoreCase))
+                || (inicio && grupo.Item1 == "Inventario");
+            <details class="sidebar-group" open="@abierto">
+                <summary class="sidebar-label">@grupo.Item1</summary>
+                <ul class="sidebar-list">
+                    @foreach (var enlace in permitidos)
+                    {
+                        var actual = string.Equals(controlador, enlace.Controlador, StringComparison.OrdinalIgnoreCase);
+                        <li><a class="sidebar-link @(actual ? "active" : "")" asp-area="" asp-controller="@enlace.Controlador" asp-action="@enlace.Accion"
+                               aria-current="@(actual ? "page" : null)">@enlace.Texto</a></li>
+                    }
+                </ul>
+            </details>
+        }
+    }
+</nav>

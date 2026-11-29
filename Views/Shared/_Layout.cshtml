@@ -1,48 +1,71 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    var conSesion = User.Identity?.IsAuthenticated == true;
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var esLogin = controlador == "Cuenta" && accion == "Login";
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - SistemaInventario</title>
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="~/lib/bootstrap-icons/pc-display.svg" asp-append-version="true" />
+    <title>@ViewData["Title"] - TecnoSystem RoxMay</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SistemaInventario.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/oscuro.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/identidad.css" asp-append-version="true" />
+    <script src="~/js/accesibilidad.js" asp-append-version="true"></script>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">SistemaInventario</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+<body class="@(conSesion ? "con-sesion" : "sin-sesion") @(esLogin ? "pagina-login" : "")">
+    <a class="skip-link visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+    <header class="app-header">
+        <div class="app-identity">
+            @if (conSesion)
+            {
+                <button class="btn btn-outline-secondary menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar u ocultar el menú">Menú</button>
+            }
+            <a class="app-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <partial name="_IconoTecnologia" />
+                <span class="brand-copy">
+                    <span class="brand-name">TecnoSystem RoxMay</span>
+                    <span class="brand-detail">Tecnología y accesorios</span>
+                </span>
+            </a>
+        </div>
+        <div class="app-tools">
+            <partial name="_Accesibilidad" />
+            @if (!conSesion)
+            {
+                <partial name="_LoginPartial" />
+            }
+        </div>
+    </header>
+    <div class="app-shell">
+        @if (conSesion)
+        {
+            <aside id="menuPrincipal" class="app-sidebar collapse">
+                <partial name="_Navegacion" />
+                <div class="sidebar-account">
                     <partial name="_LoginPartial" />
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SistemaInventario - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </aside>
+            <noscript><style>#menuPrincipal { display: block; } .menu-toggle { display: none; }</style></noscript>
+        }
+        <div class="app-workspace">
+            <main id="contenido" class="app-content" tabindex="-1">
+                @RenderBody()
+            </main>
+            <footer class="app-footer">
+                <span>© @DateTime.Now.Year TecnoSystem RoxMay. Todos los derechos reservados.</span>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            </footer>
         </div>
-    </footer>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
