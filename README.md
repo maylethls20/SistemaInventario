@@ -1,21 +1,35 @@
-# Sistema de Inventario Tecnológico
+# TecnoSystem RoxMay
 
-Sistema web en ASP.NET Core MVC, .NET 10, Entity Framework Core, ASP.NET Identity y SQL Server. Interfaz en español para productos, catálogos, usuarios, permisos, movimientos y consultas de inventario. No incluye facturación, cobros, reembolsos ni notas de crédito.
+Sistema de gestión de inventario de tecnología y accesorios. El proyecto y la solución conservan el nombre técnico `SistemaInventario`.
+
+Sistema web en ASP.NET Core MVC, .NET 10, Entity Framework Core, ASP.NET Core Identity y SQL Server. Interfaz en español para productos, catálogos, usuarios, permisos, movimientos y consultas de inventario. No incluye facturación, cobros, reembolsos ni notas de crédito.
 
 ## Requisitos para ejecutarlo
 
-- Visual Studio con la carga de trabajo ASP.NET y desarrollo web y un SDK compatible con .NET 10.
+- Visual Studio 2026 con la carga de trabajo **ASP.NET y desarrollo web** y el SDK de .NET 10.
 - SQL Server o SQL Server Express accesible desde el equipo.
-- Git para obtener la rama que se está revisando.
+- Git y acceso al repositorio de GitHub.
+- SQL Server Management Studio 22 para revisar la base de datos; no sustituye la instalación de SQL Server.
 
-No copiar carpetas de otra entrega dentro del proyecto. Cambiar de rama con el trabajo local guardado. Las ramas de propuestas pueden incluir PR anteriores todavía no integrados: revisar la dependencia indicada en el PR.
+Node.js y npm se necesitan solo para las pruebas de navegador, no para ejecutar la aplicación.
+
+## Obtener la versión actual
+
+La versión descrita en esta guía está en `feature/interfaz-inventario`. Para una instalación nueva:
+
+```powershell
+git clone --branch feature/interfaz-inventario https://github.com/maylethls20/SistemaInventario.git
+cd SistemaInventario
+```
+
+Si ya se trabaja en `revision-usuarios` y esta sigue a `origin/feature/interfaz-inventario`, detener la aplicación, guardar los cambios locales y usar **Git > Pull** en Visual Studio. No hace falta clonar de nuevo ni copiar carpetas de otra entrega. Antes de actualizar otra rama, comprobar cuál es su rama remota.
 
 ## Configuración local
 
-1. Abrir la solución o `SistemaInventario.csproj`.
+1. Abrir `SistemaInventario.slnx` y establecer `SistemaInventario` como proyecto de inicio.
 2. Revisar `ConnectionStrings:DefaultConnection`. El ejemplo del proyecto usa `SQLEXPRESS01` y `SistemaInventarioDB`; adaptar la instancia a la instalada en el equipo.
-3. Para credenciales o ajustes particulares, usar **Administrar secretos de usuario** en Visual Studio. No subir contraseñas, cadenas con credenciales, archivos de secretos ni respaldos a GitHub.
-4. En la Consola del Administrador de paquetes, seleccionar `SistemaInventario` y ejecutar:
+3. Para la conexión y los ajustes particulares, hacer clic derecho en el proyecto > **Administrar secretos de usuario**. Usar la clave `ConnectionStrings:DefaultConnection` y mantener `MultipleActiveResultSets=False`. No subir contraseñas, cadenas con credenciales, archivos de secretos ni respaldos a GitHub.
+4. Restaurar los paquetes NuGet y compilar. Abrir **Herramientas > Administrador de paquetes NuGet > Consola del Administrador de paquetes**, seleccionar `SistemaInventario` como proyecto predeterminado y ejecutar:
 
 ```powershell
 Update-Database
@@ -23,7 +37,10 @@ Update-Database
 
 En una base existente, respaldar y revisar las migraciones antes de aplicarlas. Para `CorreoUnicoUsuarios`, comprobar duplicados como indica [Correo de usuarios](docs/CORREO-USUARIOS.md).
 
-5. Compilar con Ctrl + Mayús + B y ejecutar con F5. Usar la dirección HTTPS que muestre Visual Studio.
+La migración `20261129010503_ImagenesProductos` agrega el almacenamiento de imágenes y su control de cambios. Los productos existentes quedan sin imagen. `Update-Database` aplica las migraciones pendientes; iniciar la aplicación no las aplica automáticamente.
+
+5. Si es una instalación nueva, configurar el primer administrador como se indica abajo.
+6. Compilar con **Ctrl + Mayús + B**, elegir el perfil **https** y ejecutar con **F5**. El perfil incluido abre `https://localhost:7017`; usar la dirección que muestre Visual Studio si se cambió el puerto.
 
 ### Primer administrador
 
@@ -40,7 +57,7 @@ El inicializador no reemplaza un administrador existente. Después de la creaci�
 
 - Usuarios: crear, consultar, editar, activar y desactivar; correo opcional único; protección del último administrador activo.
 - Roles y permisos: administración y asignación, con validación en servidor y menú según permisos.
-- Productos, categorías, marcas y proveedores: mantenimiento, estados y validaciones.
+- Productos, categorías, marcas y proveedores: mantenimiento, estados y validaciones. Cada producto admite una imagen opcional.
 - Existencias: consulta, búsqueda combinada, mínimos y alertas. La búsqueda de productos funciona con Ajax y también sin JavaScript.
 - Movimientos: compras, inventario inicial, salidas, devoluciones a proveedores, ajustes y anulaciones. Los cambios son transaccionales y tienen protección contra reenvíos.
 - Historial: producto obligatorio, fechas opcionales, productos activos e inactivos, originales anulados y reversiones.
@@ -48,7 +65,24 @@ El inicializador no reemplaza un administrador existente. Después de la creaci�
 - Reporte de movimientos: fechas obligatorias, producto y tipo opcionales; detalle paginado y totales de aumentos, disminuciones y diferencia por producto para todo el filtro.
 - Auditoría: consulta restringida al administrador; sin contraseñas ni tokens.
 
-Los reportes se muestran en pantalla. No se añade exportación a Excel/PDF ni WCF: no forman parte del documento de requisitos revisado.
+Los reportes se muestran en pantalla; no se incluye exportación a Excel/PDF. La aplicación usa ASP.NET Core MVC y no implementa servicios WCF.
+
+## Interfaz y accesibilidad
+
+- Inicio de sesión con título centrado, nombre TecnoSystem RoxMay e icono de Bootstrap Icons.
+- Menú izquierdo con secciones desplegables según los permisos de cada usuario y cierre de sesión en la parte inferior.
+- Botón **Accesibilidad** antes y después de iniciar sesión: tamaño de texto, modo oscuro, contraste alto, subrayado de enlaces y restablecimiento.
+- Las preferencias se conservan en el navegador utilizado; no son ajustes de la cuenta ni se guardan en la base de datos.
+- Interfaz adaptable, foco visible y navegación con teclado. Estas funciones requieren también revisión manual de accesibilidad.
+- Aviso de derechos reservados en el pie de página. No se incluyen fotografías decorativas en el acceso ni en el inicio.
+
+## Imágenes de productos
+
+En **Productos > Crear o Editar**, seleccionar una imagen JPG o PNG de hasta **2 MB** y **4096 × 4096 píxeles**. Guardar sin elegir un archivo conserva la imagen actual; elegir otro la reemplaza. Para eliminarla, marcar **Quitar imagen actual** y guardar, sin cargar otra imagen al mismo tiempo.
+
+El listado muestra una miniatura o **Sin imagen**. Los archivos se validan y se vuelven a codificar en el servidor con StbImageNext. Se guardan en SQL Server, en `ImagenesProductos`, por lo que forman parte del respaldo de la base de datos. Consultarlos requiere sesión y permiso para consultar productos; modificarlos requiere permiso para administrarlos. Cambiar la imagen no modifica las existencias.
+
+Ver [instrucciones y pruebas de imágenes](Pruebas/NoFuncionales/Imagenes-productos.txt).
 
 ## Roles iniciales
 
@@ -64,13 +98,13 @@ Los permisos consultables dependen de las asignaciones actuales. Un usuario con 
 
 Las fechas se guardan en UTC y se presentan en hora de Costa Rica (UTC-6). Los filtros incluyen ambos días completos. Los extremos vacíos se aceptan en historial y compras; el reporte exige ambos.
 
-La existencia actual se reconstruye sumando Cantidad × EfectoInventario de todos los detalles, incluidos el original anulado y su reversión. El reporte usa la fecha propia de cada registro: una anulación fuera del período no elimina el movimiento original del reporte. La diferencia del período no equivale necesariamente a la existencia actual.
+Cada movimiento actualiza la existencia mediante `Cantidad × EfectoInventario` dentro de la misma transacción. El saldo puede comprobarse sumando todos los detalles, incluidos el original anulado y su reversión. El reporte usa la fecha propia de cada registro: una anulación fuera del período no elimina el movimiento original del reporte. La diferencia del período no equivale necesariamente a la existencia actual.
 
 Una compra conserva las cantidades recibidas; su total devuelto solo suma devoluciones vigentes. Las devoluciones anuladas se conservan en el historial, pero no reducen el límite disponible para otra devolución.
 
 ## Seguridad
 
-Identity protege las contraseñas mediante hash con sal. Los formularios que modifican datos exigen antifalsificación y las funciones protegidas verifican permisos en servidor. No se debe editar PasswordHash manualmente ni registrar contraseñas en logs.
+ASP.NET Core Identity protege las contraseñas mediante hash con una sal aleatoria por contraseña. Los formularios que modifican datos exigen antifalsificación y las funciones protegidas verifican permisos en servidor. No se debe editar PasswordHash manualmente ni registrar contraseñas en registros de errores.
 
 El correo es un dato de contacto opcional. No se incluye recuperación de contraseña, confirmación del correo ni envío de mensajes. No se requiere configurar SMTP.
 
@@ -78,7 +112,7 @@ El correo es un dato de contacto opcional. No se incluye recuperación de contra
 
 El proyecto `Pruebas/SistemaInventario.Pruebas` ejecuta pruebas contra SQL Server real. **Elimina y recrea únicamente una base llamada exactamente `SistemaInventarioPruebas`.** Nunca usar esa base para datos que se quieran conservar.
 
-Obtiene la conexión de `SISTEMAINVENTARIO_PRUEBAS_BD` o de la configuración local, sustituyendo el catálogo por el nombre de pruebas. Ejecutar desde el Explorador de pruebas de Visual Studio o desde la raíz:
+Si se define `SISTEMAINVENTARIO_PRUEBAS_BD`, su conexión debe apuntar a `SistemaInventarioPruebas`; cualquier otro nombre se rechaza. Si no se define, toma la conexión local de la aplicación y sustituye el catálogo por el de pruebas. Ejecutar desde el Explorador de pruebas de Visual Studio o desde la raíz:
 
 ```text
 dotnet test Pruebas/SistemaInventario.Pruebas/SistemaInventario.Pruebas.csproj
@@ -86,14 +120,18 @@ dotnet test Pruebas/SistemaInventario.Pruebas/SistemaInventario.Pruebas.csproj
 
 Las cuentas con credenciales conocidas se crean exclusivamente en la base desechable.
 
-Cobertura: movimientos, stock, concurrencia, devoluciones, anulaciones, auditoría, hash y sal, registro y edición de correo; historial, límites de fechas, totales y filtros de reportes, compras y permisos. Evidencias y pruebas manuales: [Consultas y cierre funcional](docs/CONSULTAS-Y-CIERRE.md).
+Cobertura: movimientos, existencias, concurrencia, devoluciones, anulaciones, auditoría, hash y sal, registro y edición de correo; historial, límites de fechas, totales y filtros de reportes, compras, permisos e imágenes de productos. Evidencias y pruebas manuales: [Consultas y cierre funcional](docs/CONSULTAS-Y-CIERRE.md).
+
+Las instrucciones para preparar datos ficticios y ejecutar las pruebas de navegador, accesibilidad, rendimiento y disponibilidad están en [Pruebas/NoFuncionales/LEEME.txt](Pruebas/NoFuncionales/LEEME.txt). Usar una ejecución de la aplicación conectada a la base de pruebas y no ejecutar varias suites que modifiquen esa base al mismo tiempo.
 
 ## Estado y documentación
 
-- [Revisión de requisitos](docs/REVISION-REQUISITOS.md).
-- [Documento de requisitos corregido](docs/REQUISITOS-ACTUALIZADOS.docx).
+- [Matriz de requisitos y verificaciones pendientes](Pruebas/NoFuncionales/Revision-requisitos.csv).
+- [Revisión general de requisitos](docs/REVISION-REQUISITOS.md).
 - [Reglas de movimientos](docs/MOVIMIENTOS.md).
 - [Correo de usuarios](docs/CORREO-USUARIOS.md).
 - [Consultas y cierre funcional](docs/CONSULTAS-Y-CIERRE.md).
 
-Las pruebas automatizadas y las comprobaciones de navegador no certifican por sí solas todos los requisitos no funcionales. Quedan las mediciones completas de accesibilidad, rendimiento, Chrome/Edge/Firefox y disponibilidad.
+Los documentos de revisión conservan resultados de distintas etapas; sus cantidades de pruebas corresponden a la versión que describen. El escrito académico se mantiene por separado y debe actualizarse con los cambios aceptados.
+
+Las comprobaciones automáticas no certifican todos los requisitos no funcionales. Queda completar la aceptación de los casos funcionales en Chrome, Edge y Firefox estables, la revisión con lector de pantalla y la medición de rendimiento en el equipo de entrega. La disponibilidad mínima del 98 % requiere observar los 21 días del horario acordado; no puede afirmarse a partir de una prueba corta.
