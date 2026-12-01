@@ -31,6 +31,10 @@ git pull --ff-only origin master
 
 Si Git informa cambios locales o ramas divergentes, resolverlos antes de continuar, sin descartar el trabajo. En Visual Studio también se puede seleccionar la rama local **master** y usar **Git > Pull**. Aceptar la recarga de archivos si se solicita.
 
+## Copiar la base actual a otro equipo
+
+Para preparar ambas computadoras con los mismos datos de la presentación, seguir [Copiar la base actual](docs/COPIA-BASE-DATOS.md). Incluye un script de respaldo completo y otro de comprobación. El archivo `.bak` se genera en el servidor SQL de origen y se comparte por privado; no se guarda en GitHub. Las copias locales no se sincronizan automáticamente.
+
 ## Configuración local
 
 1. Abrir `SistemaInventario.slnx` y establecer `SistemaInventario` como proyecto de inicio.

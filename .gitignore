@@ -365,3 +365,10 @@ FodyWeavers.xsd
 # Evidencias locales de las pruebas no funcionales; pueden contener datos de la instalación.
 Pruebas/NoFuncionales/resultados/
 Pruebas/NoFuncionales/horario.local.json
+
+# Copias locales de la base; contienen datos de usuarios y del inventario.
+*.bak
+*.trn
+*.bacpac
+RespaldosLocales/
+*.local.sql
